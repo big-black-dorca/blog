@@ -1,0 +1,51 @@
+---
+interface Props {
+  kicker?: string;
+  headline: string;
+  supporting?: string;
+}
+
+const { kicker = "Key learning", headline, supporting } = Astro.props;
+const hasSlot = Astro.slots.has("default");
+---
+
+<aside class="reef-spotlight" aria-label={kicker}>
+  <svg
+    class="reef-rays"
+    viewBox="0 0 800 320"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="reef-ray-a" x1="0.85" y1="0" x2="0.2" y2="1">
+        <stop offset="0%" stop-color="#f7f7f5" stop-opacity="0.34" />
+        <stop offset="55%" stop-color="#7ce2df" stop-opacity="0.12" />
+        <stop offset="100%" stop-color="#081c26" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="reef-ray-b" x1="0.95" y1="0" x2="0.45" y2="1">
+        <stop offset="0%" stop-color="#e8b04b" stop-opacity="0.28" />
+        <stop offset="60%" stop-color="#7ce2df" stop-opacity="0.08" />
+        <stop offset="100%" stop-color="#081c26" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <polygon points="560,0 710,0 430,320 260,320" fill="url(#reef-ray-a)" />
+    <polygon points="690,0 800,0 620,320 490,320" fill="url(#reef-ray-b)" />
+    <polygon points="410,0 495,0 215,320 120,320" fill="url(#reef-ray-a)" opacity="0.6" />
+  </svg>
+
+  <div class="reef-content">
+    <p class="reef-kicker">{kicker}</p>
+    <p class="reef-headline">{headline}</p>
+    {
+      supporting ? (
+        <p class="reef-supporting">{supporting}</p>
+      ) : (
+        hasSlot && (
+          <div class="reef-supporting">
+            <slot />
+          </div>
+        )
+      )
+    }
+  </div>
+</aside>

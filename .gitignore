@@ -1,0 +1,20 @@
+# Build output
+dist/
+.astro/
+.wrangler/
+
+# Dependencies
+node_modules/
+
+# Private local drafts (never committed to public repo)
+_drafts/
+
+# Logs & local env
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# OS / IDE
+.DS_Store
+Thumbs.db

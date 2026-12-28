@@ -1,0 +1,237 @@
+---
+title: "When Your Home Outgrows Your Router (And How to Move 40+ Devices Calmly)"
+description: "Why upgrading a crowded home router feels terrifying, why you can't just copy-paste your old backup file, and how RouterShift turns moving day into a calm 10-step checklist."
+pubDate: 2026-12-28
+tags: ["networking", "homelab", "open-source", "routershift", "ai-workflows"]
+authorship: "co-authored"
+authorshipNote: "Roger steered the story, real-world guardrails, and voice; AI agents helped pull architectural details from the RouterShift repo, draft the prose, and build the interactive audit widget."
+featured: true
+draft: false
+heroImage: "/images/posts/moving-40-devices-routershift/01-welcome-launchpad.png"
+heroImageAlt: "RouterShift welcome launchpad showing Practice Dry-Run Walkthrough and Start Live Router Migration modes running locally on 127.0.0.1."
+rssWidgetNotes:
+  - "How Crowded Is Your Wi-Fi? Pick Your Migration Strategy (interactive decision tree matching household IoT size and staging options to the safest RouterShift path)"
+  - "The Post-Move Roll Call (interactive 6-device Before/After audit demo showing randomized MAC 'incognito nametag' pairing and mesh satellite backhaul health)"
+---
+
+import { DecisionTree } from "@widgets";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import { PostMoveRollCall } from "./PostMoveRollCall";
+
+Nobody plans to operate a tiny telecom out of their living room. You start out innocent: two phones, a laptop, maybe a TV. Then a smart plug goes on sale. A few months later you've added smart bulbs, a robot vacuum, a thermostat, a NAS, a printer, and three sensors you forgot you even owned.
+
+Before long, your trusty old router feels like a cozy neighborhood café where forty-five regulars are all trying to order espresso from one barista at the same time. Nothing is technically *broken*—until a video call stutters right as the robot vacuum reports back from the hallway.
+
+That's usually the moment you start shopping for a router with real breathing room. Across consumer mesh gear, the generational jump in device headroom is huge:
+
+- **Amazon eero:** stepping from an **eero 6** (rated for **75+ connected devices** per unit) to an **eero Max 7** (rated for **250+ connected devices** per unit)—more than triple the rated headroom.
+- **Netgear Orbi:** jumping from an entry Wi-Fi 6 kit like the **Orbi RBK352** (marketed for **30+ devices**) to a quad-band Wi-Fi 7 system like the **Orbi RBE970** (rated for **200+ concurrent devices** with a dedicated IoT lane).
+
+Even on brands that don't stamp a hard client limit on the box—like ASUS—older hardware with 256–512 MB of RAM and crowded 2.4 GHz radios still hits a very real comfort ceiling once dozens of chatty gadgets compete for airtime. Moving to modern Wi-Fi 7 hardware with bigger memory pools and dedicated IoT networks is a genuine relief.
+
+<ReefSpotlight
+  kicker="The Crowded-Wi-Fi Paradox"
+  headline="The exact reason you want to upgrade your router—too many devices—is the exact reason you keep putting off the upgrade."
+  supporting="Moving three laptops takes five minutes. Moving forty-plus gadgets—half of them picky 2.4 GHz smart devices—calls for a calm moving checklist, not a leap of faith."
+/>
+
+## Why "Export / Import" is a trap
+
+Every sensible human starts with the same optimistic thought: *"Wait—doesn't my router have a Save Settings button? I'll just export a `.CFG` file from the old one and upload it to the new one. Done before lunch!"*
+
+I wish it worked that way. Uploading a `.CFG` backup from one router model onto a *different* hardware model (especially across firmware generations like ASUSWRT `3.0.0.4` → `3.0.0.6`) is like ripping the electrical fuse box out of your old apartment and hammering it into a brand-new house. Best case, subtle settings quietly misbehave. Worst case, you corrupt NVRAM and turn a brand-new router into a very sleek paperweight.
+
+<FieldNote tone="note" title="Field note · What's actually inside a .CFG file?">
+  Classic ASUS <code>HDR1</code>/<code>HDR2</code> <code>.CFG</code> files aren't strongly encrypted—they use reversible byte obfuscation, while newer <code>3.0.0.6</code> exports switched to OpenSSL <code>Salted__</code> AES. Either way, treat a <code>.CFG</code> export as a <strong>rollback parachute</strong> for the <em>same</em> router, not a teleportation beam to a <em>new</em> one—and keep it out of cloud-synced folders or Git repos.
+</FieldNote>
+
+So instead of winging it with screenshots and sticky notes, I built **[RouterShift](https://github.com/big-black-dorca/router-shift)**—an open-source (Apache-2.0), cross-platform, local-only web wizard that turns router migration into a calm, 10-step moving checklist.
+
+<figure>
+  <img
+    src="/images/posts/moving-40-devices-routershift/01-welcome-launchpad.png"
+    alt="RouterShift welcome screen showing Practice Dry-Run Walkthrough alongside Start Live Router Migration, running locally on 127.0.0.1 with RAM-only credentials."
+    loading="lazy"
+  />
+  <figcaption>
+    RouterShift's launchpad lets you rehearse all 10 steps in an offline Practice Dry-Run—like a flight simulator before your first solo takeoff.
+  </figcaption>
+</figure>
+
+## The trick that saves your Sunday: the SSID Flip
+
+If you have 20 or 30 smart-home gadgets, the scariest part of upgrading isn't WAN settings—it's the nightmare of crawling behind furniture with a paperclip to factory-reset and re-pair every bulb and plug one by one.
+
+<ReefSpotlight
+  kicker="The SSID Flip"
+  headline="Keep the old street address for the forty smart-home regulars—and open a shiny new express lane for your phones and laptops."
+  supporting="Assign your exact old Wi-Fi name and password to the new router's 2.4 GHz IoT network so dozens of bulbs, plugs, and vacuums stroll back online without a single paperclip reset."
+/>
+
+1. On your new router, create a dedicated **2.4 GHz IoT network** (WPA2-Personal, `20 MHz`, same subnet if you rely on local HomeKit/mDNS discovery) and give it your **exact old Wi-Fi name and password**. Every smart gadget reconnects automatically, completely unaware the hardware changed.
+2. Give your new router's fast **5 GHz / 6 GHz** main network a **fresh Wi-Fi name**. Moving your phones and laptops takes two minutes, and they immediately enjoy cleaner channels without older smart-home gear slowing down the lane.
+
+<figure>
+  <img
+    src="/images/posts/moving-40-devices-routershift/02-step1-strategy-light-glass.png"
+    alt="RouterShift Step 1.1 Strategy Picker in Light Glass theme comparing SSID Flip Same Subnet, SSID Flip Isolated VLAN, and Keep Exact Same SSID."
+    loading="lazy"
+  />
+  <figcaption>
+    Step 1 lets you choose your Wi-Fi transition strategy upfront so the generated bring-up checklist matches your exact household setup.
+  </figcaption>
+</figure>
+
+Not sure which path fits your home? Poke through the quick chooser below—it mirrors the exact setup choices RouterShift asks in Step 1:
+
+<DecisionTree
+  client:visible
+  title="How crowded is your Wi-Fi? Pick your migration strategy"
+  subtitle="Answer two quick questions to see the calmest way to move your devices over."
+  fallbackSummary="Homes with 15+ smart-home gadgets benefit most from the 2.4 GHz SSID Flip combined with Offline Ethernet Staging (or Offline Wi-Fi Staging if you have no Ethernet port). Smaller networks can run an API + SSH live snapshot or a zero-SSH Offline .CFG Blueprint."
+  startId="crowd"
+  nodes={{
+    crowd: {
+      kind: "question",
+      prompt: "How many stubborn 2.4 GHz smart-home gadgets (bulbs, plugs, cameras, vacuums) live on your Wi-Fi?",
+      options: [
+        {
+          label: "A full house (15+ smart gadgets)",
+          detail: "Re-pairing everything manually sounds like a lost weekend.",
+          next: "staging",
+        },
+        {
+          label: "Just a handful (mostly laptops, phones, and a TV)",
+          detail: "Reconnecting a few devices wouldn't ruin my afternoon.",
+          next: "access",
+        },
+      ],
+    },
+    staging: {
+      kind: "question",
+      prompt: "Can you wire a laptop to the new router with an Ethernet cable while your old Wi-Fi stays online?",
+      options: [
+        {
+          label: "Yes — I have an Ethernet cable handy",
+          detail: "Cleanest way to configure the new box offline without Wi-Fi collisions.",
+          next: "res_flip_eth",
+        },
+        {
+          label: "No Ethernet port — Wi-Fi on a laptop or phone only",
+          detail: "Totally fine, just needs one quick OS Wi-Fi tweak.",
+          next: "res_flip_wifi",
+        },
+      ],
+    },
+    access: {
+      kind: "question",
+      prompt: "Are you comfortable enabling temporary SSH on your old router for a few minutes?",
+      options: [
+        {
+          label: "Yes — capture everything automatically",
+          detail: "Unlocks live device snapshots, AiMesh topology, and gated DHCP import.",
+          next: "res_api_ssh",
+        },
+        {
+          label: "I'd rather skip SSH entirely",
+          detail: "Keep it simple with a read-only config export.",
+          next: "res_cfg_only",
+        },
+      ],
+    },
+    res_flip_eth: {
+      kind: "result",
+      badge: "Calmest for Smart Homes",
+      headline: "SSID Flip + Offline Ethernet Staging",
+      summary:
+        "Leave your old router running so nobody loses internet. Wire into the new router offline, set up its 2.4 GHz IoT lane with your old SSID/password, put phones & laptops on a new fast 5/6 GHz SSID, then swap the WAN cable in two minutes flat.",
+    },
+    res_flip_wifi: {
+      kind: "result",
+      badge: "Cable-Free Smart Home Move",
+      headline: "SSID Flip + Offline Wi-Fi Staging",
+      summary:
+        "Uncheck 'Connect automatically' on your old Wi-Fi first so your OS doesn't bounce you back when it sees 'No Internet' on the new router. Join the new router's factory SSID while RouterShift stays running locally at 127.0.0.1, then apply the SSID Flip.",
+    },
+    res_api_ssh: {
+      kind: "result",
+      badge: "Full Live Blueprint",
+      headline: "API + SSH Read-Only Audit & Gated DHCP",
+      summary:
+        "RouterShift polls your old router read-only for devices, mesh nodes, and static IP reservations, generates a tailored checklist, and lets you safely transfer verified DHCP reservations in Step 6.",
+    },
+    res_cfg_only: {
+      kind: "result",
+      badge: "Zero-SSH Mode",
+      headline: "API + Offline .CFG Blueprint",
+      summary:
+        "Drop in an exported .CFG backup. RouterShift decodes classic HDR1/HDR2 files read-only (and flags encrypted exports honestly) to build your custom bring-up checklist without ever turning on SSH.",
+    },
+  }}
+/>
+
+## Four sneaky moving-day gotchas (and the guardrails behind them)
+
+Once you treat a router swap as an actual engineering workflow rather than a leap of faith, a few wonderfully specific failure modes pop out. Every guardrail in RouterShift exists because one of these can bite you on moving day:
+
+### 1. The internet is unplugged right when you need help most
+A migration tool that requires a cloud login, a CDN stylesheet, or an online package check has a hilarious design flaw: **its peak moment of usefulness happens while your ISP cable is sitting on the floor.**
+
+RouterShift runs strictly locally on `127.0.0.1` with Python 3.11+, zero Node.js build step, and self-hosted fonts. Launch it once with `.\run.cmd` or `./run.sh`, and its `.deps_hash` check automatically skips `pip` on future launches—so you can close and reopen the wizard completely offline mid-cutover. Credentials stay strictly in backend RAM (`CredentialVault`), every log line passes through a dynamic `SecretScrubber`, and workspaces live outside Git with user-only OS permissions.
+
+### 2. Two routers claiming the exact same address
+Most routers from the same vendor default to the exact same LAN IP—like `192.168.50.1`. On moving day, that's like two houses on the same block both nailing "123 Main St" to the mailbox. Switch Wi-Fi once and it is alarmingly easy to think you're configuring the *new* router while accidentally talking to the *old* one.
+
+Before any automated write or post-cutover audit, RouterShift runs a **Target Identity Guard**: it checks the connected router's hardware LAN MAC (`target.lan_mac != source.lan_mac`). If it recognizes your old router answering the door, it hits the brakes before anything gets touched.
+
+### 3. Moving static IPs without playing NVRAM roulette
+Static DHCP reservations are your network's **front-desk mailroom**—they make sure your printer, NAS, or home server always gets the same room number. Re-typing 30 MAC addresses by hand is miserable, yet blindly replaying raw `nvram` dumps across firmware versions is asking for corruption.
+
+RouterShift keeps writes razor-narrow. Step 6's automated DHCP import only unlocks after **six separate checks**:
+1. A baseline `.CFG` rollback backup of the *new* router is saved safely in your workspace.
+2. The **Target Identity Guard** passes.
+3. The target firmware's `<`/`>` delimiter schema and field semantics match the source identically.
+4. Any entries targeting an isolated IoT VLAN are filtered out, and NVRAM byte limits / unsafe shell characters are validated.
+5. You review the dry-run preview and explicitly type `APPLY`.
+6. The payload is uploaded to `/tmp`, verified via **SHA-256**, committed, and read back byte-for-byte with `nvram get`.
+
+And for custom client nicknames (`custom_clientlist`), where NVRAM formatting is notoriously fragile? RouterShift deliberately refuses to risk writing them—it hands you a clean, copy-pasteable `client_aliases_reference.md` and `.csv` instead.
+
+### 4. The Golden Rollback Rule
+RouterShift repeats one piece of calm advice at the top of the checklist: **never factory-reset or wipe your old router until Step 10 sign-off.** If anything feels off halfway through, power off the new router, plug the WAN cable back into the old one, and everyone in the house is back online in about two minutes. Knowing you have a two-minute undo button takes 90% of the adrenaline out of the room.
+
+## The post-move roll call (and the "incognito nametag" mystery)
+
+You've plugged in the new router, Wi-Fi is humming, and the living room is cheering. Now comes the part most people skip until three days later when the porch light refuses to turn on: **did every single device actually make it across?**
+
+RouterShift takes multi-poll snapshots *before* you unplug the old router and *after* cutover (`t15m` and `t24h`), then diffs the entire fleet—flagging missing devices, Wi-Fi band upgrades or regressions, DHCP drift, and satellite mesh backhaul strength.
+
+My favorite real-world quirk this catches is what I think of as the **incognito nametag** problem. Modern phones and tablets rotate **randomized MAC addresses** per Wi-Fi network for privacy. After you swap routers (or hop onto a new fast SSID), a naive device list panics: *"Warning! Your phone went missing, AND an unknown stranger just joined your Wi-Fi!"*
+
+Play with the synthetic six-device household below to see how RouterShift separates a privacy-conscious phone from a smart plug that genuinely needs a five-second unplug—and how it checks mesh satellite placement:
+
+<PostMoveRollCall client:visible />
+
+Here's what that same audit looks like inside RouterShift's real Step 8 Device Audit Explorer (running on 100% synthetic dry-run data):
+
+<figure>
+  <img
+    src="/images/posts/moving-40-devices-routershift/04-before-after-device-audit.png"
+    alt="RouterShift Step 8 Before vs After Device Audit Explorer showing Randomized MAC Pairing Hints with High confidence and a searchable device table."
+    loading="lazy"
+  />
+  <figcaption>
+    Step 8's Device Audit Explorer highlights high-confidence randomized MAC pairs right above the filterable Before vs. After device table.
+  </figcaption>
+</figure>
+
+## Starting with ASUS, built for whatever sits on your shelf next
+
+RouterShift v1 ships with a full **ASUS → ASUS** adapter covering stock ASUSWRT `3.0.0.4`, ASUSWRT `3.0.0.6` Smart Home Master (SDN), Asuswrt-Merlin, and Gnuton—via live API + SSH, zero-SSH API + `.CFG`, or offline `.CFG` alone.
+
+Under the hood, though, the 10-step orchestrator, state machine, Step Doctor, Before/After diff engine, Dry-Run simulator, and Web UI are **100% vendor-neutral**, operating on a clean `CanonicalBlueprint` model. That leaves the door wide open for v2 adapters—OpenWrt, GL.iNet, UniFi Network, OPNsense—without rewriting the core experience.
+
+Router upgrades get a bad reputation because most of us only do them once every four or five years, usually while guessing in the dark. With an honest checklist, a two-minute rollback parachute, and a dry-run mode you can rehearse on a calm evening before touching a single cable, moving day actually becomes... pleasantly boring.
+
+If you want to poke around the code or try the offline Practice Dry-Run yourself, it's open source at **[github.com/big-black-dorca/router-shift](https://github.com/big-black-dorca/router-shift)**. How many devices are quietly squatting on *your* home Wi-Fi right now—and which stubborn gadget do you dread re-pairing the most? Drop it in the comments below.

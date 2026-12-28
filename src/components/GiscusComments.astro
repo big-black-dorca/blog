@@ -1,0 +1,87 @@
+---
+import { GISCUS, SITE, isGiscusConfigured } from "@/site.config";
+---
+
+<section class="comments" aria-label="Comments">
+  <p class="label">Discussion</p>
+  <h2>Comments</h2>
+
+  {
+    isGiscusConfigured ? (
+      <>
+        <div id="giscus-container" class="giscus-host" />
+        <noscript>
+          <p class="comments-note">
+            Enable JavaScript to load GitHub Discussions comments via Giscus, or open a thread on{" "}
+            <a href={`${SITE.repoUrl}/discussions`} rel="noopener">
+              GitHub Discussions
+            </a>
+            .
+          </p>
+        </noscript>
+        <script
+          is:inline
+          define:vars={{
+            repo: GISCUS.repo,
+            repoId: GISCUS.repoId,
+            category: GISCUS.category,
+            categoryId: GISCUS.categoryId,
+            mapping: GISCUS.mapping,
+            strict: GISCUS.strict,
+            reactionsEnabled: GISCUS.reactionsEnabled,
+            emitMetadata: GISCUS.emitMetadata,
+            inputPosition: GISCUS.inputPosition,
+            lang: GISCUS.lang,
+          }}
+        >
+          (function () {
+            var host = document.getElementById("giscus-container");
+            if (!host) return;
+
+            function giscusTheme() {
+              return document.documentElement.getAttribute("data-theme") === "dark"
+                ? "dark_dimmed"
+                : "light";
+            }
+
+            var script = document.createElement("script");
+            script.src = "https://giscus.app/client.js";
+            script.async = true;
+            script.crossOrigin = "anonymous";
+            script.setAttribute("data-repo", repo);
+            script.setAttribute("data-repo-id", repoId);
+            script.setAttribute("data-category", category);
+            script.setAttribute("data-category-id", categoryId);
+            script.setAttribute("data-mapping", mapping);
+            script.setAttribute("data-strict", strict);
+            script.setAttribute("data-reactions-enabled", reactionsEnabled);
+            script.setAttribute("data-emit-metadata", emitMetadata);
+            script.setAttribute("data-input-position", inputPosition);
+            script.setAttribute("data-theme", giscusTheme());
+            script.setAttribute("data-lang", lang);
+            host.appendChild(script);
+
+            window.addEventListener("bbd-theme-change", function () {
+              var iframe = document.querySelector("iframe.giscus-frame");
+              if (!iframe || !iframe.contentWindow) return;
+              iframe.contentWindow.postMessage(
+                { giscus: { setConfig: { theme: giscusTheme() } } },
+                "https://giscus.app"
+              );
+            });
+          })();
+        </script>
+      </>
+    ) : (
+      <div class="giscus-setup-card" role="status">
+        <span class="status live">Giscus ready</span>
+        <p>
+          Comments are powered by <strong>Giscus</strong> (GitHub Discussions) with automatic
+          Orca Classic / Night Orca theme sync. Once <code>{GISCUS.repo}</code> has Discussions
+          enabled, paste <code>repoId</code> and <code>categoryId</code> into{" "}
+          <code>src/site.config.ts</code> to activate live threads.
+        </p>
+      </div>
+    )
+  }
+</section>

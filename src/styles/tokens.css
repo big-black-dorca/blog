@@ -1,0 +1,139 @@
+/* ==========================================================================
+ * Big Black Dorca — Canonical Design Tokens ("Pelagic Lagoon")
+ * Version: 1.0 (synced from workspace design-system/tokens.css)
+ *
+ * Neutrals: Pure Orca Classic (#0a0a0b / #f7f7f5) & Night Orca (#050506 / #1c1e24)
+ * Accents:  Pelagic Lagoon Teal (#12787d / #48bdbc) + Warm Sun-Glint Amber (#9e610c / #e8b04b)
+ * Type:     Sora (display) · Manrope (body, 18px base) · JetBrains Mono (UI/meta/code)
+ * Theme:    OS preference default, toggled via html[data-theme="dark" | "light"]
+ *           and persisted in localStorage under "bbd-theme".
+ * ========================================================================== */
+
+:root {
+  /* ---------- Typography (+2px upgraded scale) ---------- */
+  --display: "Sora", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --text-xs: 0.8125rem;   /* 13px — eyebrows, status pills, coordinates */
+  --text-sm: 0.875rem;    /* 14px — nav, buttons, inputs, captions, mono UI */
+  --text-md: 1rem;        /* 16px — callouts, secondary descriptions */
+  --text-base: 1.125rem;  /* 18px — body copy & long-form prose (+2px) */
+  --text-lead: 1.25rem;   /* 20px — hero role subtitle, intro copy */
+  --text-spotlight: 1.375rem; /* 22px — Reef Spotlight takeaway headline */
+  --leading-body: 1.72;
+
+  /* ---------- Orca Classic (Light · Signature) — Back & Tail ---------- */
+  --back: #0a0a0b;
+  --btn: #1b1b1f;
+  --rule-back: #2a2a2e;
+  --on-back: #f7f7f5;
+  --on-back-muted: #9a9a9e;
+  --on-back-accent: #48bdbc;
+  --on-back-amber: #e8b04b;
+
+  /* ---------- Orca Classic — Reading Belly ---------- */
+  --belly: #f7f7f5;
+  --belly-elev: #ffffff;
+  --belly-input: #ffffff;
+  --belly-tint: #efefe9;
+  --belly-code-bg: rgba(10, 10, 11, 0.065);
+  --rule-belly: #d9d9d6;
+  --rule-strong: #0a0a0b;
+  --on-belly: #0a0a0b;
+  --on-belly-muted: #5a5a60;
+
+  /* ---------- Primary & Secondary Accents ---------- */
+  --accent: #12787d;                  /* Pelagic Lagoon (4.91:1 on #f7f7f5) */
+  --accent-hover: #0d5e63;            /* Deep Lagoon hover (6.94:1) */
+  --accent-soft: rgba(18, 120, 125, 0.11);
+  --accent-ink: #f7f7f5;
+
+  --accent-2: #9e610c;                /* Warm Sun-Glint Amber text (4.74:1) */
+  --accent-2-fill: #c9851e;           /* Amber bars, borders & graphical fills */
+  --accent-2-soft: #fdf3de;
+
+  /* ---------- Semantic Statuses & Colophon ---------- */
+  --status-live: #147a5c;             /* Live / Success (5.1:1) */
+  --status-live-soft: #e5f5ef;
+  --status-warn: #9e610c;             /* Warning / Draft / Field Note (4.74:1) */
+  --status-warn-soft: #fdf3de;
+  --status-danger: #bd343e;           /* Error / Alert / Blocked (5.1:1) */
+  --status-danger-soft: #fdebed;
+  --status-agent: #4a54b8;            /* AI-Drafted / Co-Authored colophon (6.1:1) */
+  --status-agent-soft: #eef0fd;
+
+  /* ---------- Focus & Editorial Instrument Chart Series ---------- */
+  --focus-ring: rgba(18, 120, 125, 0.28);
+  --chart-1: #12787d;                 /* Pelagic Lagoon */
+  --chart-2: #c9851e;                 /* Sun-Glint Amber */
+  --chart-3: #4a54b8;                 /* Twilight Indigo */
+  --chart-4: #6b6b73;                 /* Orca Slate */
+
+  /* ---------- Signature Reef Spotlight (Key Learning / Pull Quote) ---------- */
+  --reef-gradient: linear-gradient(148deg, #081c26 0%, #0e444e 46%, #146a6d 74%, #8d6528 100%);
+  --reef-scrim: linear-gradient(95deg, rgba(6, 18, 24, 0.42) 0%, rgba(6, 18, 24, 0.16) 65%, rgba(6, 18, 24, 0.28) 100%);
+  --reef-ink: #f7f7f5;
+  --reef-ink-muted: rgba(247, 247, 245, 0.88);
+  --reef-kicker: #7ce2df;
+
+  /* ---------- Geometry & Layout (Crisp & Flat-Layered) ---------- */
+  --radius-pill: 999px;               /* Buttons, chips, badges, search inputs */
+  --radius-card: 10px;                /* Editorial Instrument widgets, Reef Spotlight, code */
+  --radius-media: 3px;                /* Wide full-bleed photography (2-4px crisp) */
+  --measure-prose: 52rem;             /* Standard reading container */
+  --measure-bleed: 64rem;             /* Wide full-bleed media breakout */
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* ---------- Night Orca (Dark) — Back & Tail ---------- */
+  --back: #050506;
+  --btn: #1b1b20;
+  --rule-back: #26262b;
+  --on-back: #f7f7f5;
+  --on-back-muted: #9a9a9e;
+  --on-back-accent: #48bdbc;
+  --on-back-amber: #e8b04b;
+
+  /* ---------- Night Orca — Reading Belly (Lightened +8 RGB for wave clarity) ---------- */
+  --belly: #1c1e24;
+  --belly-elev: #242730;
+  --belly-input: #242730;
+  --belly-tint: #16181d;
+  --belly-code-bg: rgba(244, 244, 242, 0.09);
+  --rule-belly: #32353f;
+  --rule-strong: #f4f4f2;
+  --on-belly: #f4f4f2;                /* 15.1:1 AAA on #1c1e24 */
+  --on-belly-muted: #aaabb3;          /* 7.25:1 AAA on #1c1e24 */
+
+  /* ---------- Primary & Secondary Accents ---------- */
+  --accent: #48bdbc;                  /* Pelagic Lagoon Dark (7.34:1 AAA on #1c1e24) */
+  --accent-hover: #66cfce;            /* Sunlit Surf hover */
+  --accent-soft: rgba(72, 189, 188, 0.15);
+  --accent-ink: #061414;              /* 8.59:1 AAA on #48bdbc */
+
+  --accent-2: #e8b04b;                /* Warm Sun-Glint Amber (8.54:1 AAA) */
+  --accent-2-fill: #e8b04b;
+  --accent-2-soft: rgba(232, 176, 75, 0.15);
+
+  /* ---------- Semantic Statuses & Colophon ---------- */
+  --status-live: #46c89e;             /* 8.07:1 AAA */
+  --status-live-soft: rgba(70, 200, 158, 0.15);
+  --status-warn: #e8b04b;             /* 8.54:1 AAA */
+  --status-warn-soft: rgba(232, 176, 75, 0.15);
+  --status-danger: #f07178;           /* 5.77:1 AA */
+  --status-danger-soft: rgba(240, 113, 120, 0.15);
+  --status-agent: #8f9af5;            /* 6.5:1 AA+ */
+  --status-agent-soft: rgba(143, 154, 245, 0.15);
+
+  /* ---------- Focus & Editorial Instrument Chart Series ---------- */
+  --focus-ring: rgba(72, 189, 188, 0.34);
+  --chart-1: #48bdbc;
+  --chart-2: #e8b04b;
+  --chart-3: #8f9af5;
+  --chart-4: #8e8e98;
+
+  color-scheme: dark;
+}

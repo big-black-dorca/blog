@@ -1,0 +1,65 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import AuthorshipColophon from "@/components/AuthorshipColophon.astro";
+import { formatDate, getPublishedPosts, postHref, tagSlug, type BlogPost } from "@/utils/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const bySlug = new Map<string, { name: string; posts: BlogPost[] }>();
+
+  for (const post of posts) {
+    for (const name of post.data.tags) {
+      const slug = tagSlug(name);
+      const bucket = bySlug.get(slug);
+      if (bucket) bucket.posts.push(post);
+      else bySlug.set(slug, { name, posts: [post] });
+    }
+  }
+
+  return [...bySlug.entries()].map(([slug, data]) => ({
+    params: { tag: slug },
+    props: { tagName: data.name, posts: data.posts },
+  }));
+}
+
+interface Props {
+  tagName: string;
+  posts: BlogPost[];
+}
+
+const { tagName, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`#${tagName}`}
+  description={`Posts tagged #${tagName} on Big Black Dorca Blog.`}
+  activeNav="tags"
+  canonicalPath={`/tags/${tagSlug(tagName)}/`}
+>
+  <header class="hero" slot="hero">
+    <p class="label">Topic</p>
+    <h1>#{tagName}</h1>
+    <p class="role">{posts.length} {posts.length === 1 ? "post" : "posts"} · <a href="/tags/">All tags</a></p>
+  </header>
+
+  <ul class="projects">
+    {
+      posts.map((post) => (
+        <li class="post-row">
+          <div class="post-row-main">
+            <h3>
+              <a href={postHref(post)}>{post.data.title}</a>
+            </h3>
+            <p>{post.data.description}</p>
+          </div>
+          <div class="post-row-aside">
+            <time class="status" datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+            <AuthorshipColophon authorship={post.data.authorship} compact />
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

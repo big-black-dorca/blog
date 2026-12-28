@@ -1,0 +1,26 @@
+---
+interface Props {
+  position: "top" | "bottom";
+}
+const { position } = Astro.props;
+---
+
+{
+  position === "top" ? (
+    <svg class="curve" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        data-a="0 120 0 70 260 -5 760 120 1200 112 1200 120"
+        data-b="0 120 0 108 320 125 780 -5 1200 40 1200 120"
+        d="M0 120 L0 70 C260 -5 760 120 1200 112 L1200 120 Z"
+      />
+    </svg>
+  ) : (
+    <svg class="curve curve-bot" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        data-a="0 120 0 100 300 60 700 20 1200 40 1200 120"
+        data-b="0 120 0 20 300 120 760 -30 1200 110 1200 120"
+        d="M0 120 L0 100 C 300 60, 700 20, 1200 40 L1200 120 Z"
+      />
+    </svg>
+  )
+}

@@ -1,0 +1,141 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import AuthorshipColophon from "@/components/AuthorshipColophon.astro";
+import { SITE } from "@/site.config";
+import { formatDate, getPublishedPosts, postHref, tagSlug } from "@/utils/posts";
+
+const posts = await getPublishedPosts();
+
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const t of post.data.tags) {
+    tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+  }
+}
+const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+---
+
+<BaseLayout activeNav="posts" canonicalPath="/">
+  <header class="hero" slot="hero">
+    <p class="label">Big Black Dorca · Writing</p>
+    <h1>Interactive engineering field notes.</h1>
+    <p class="role">{SITE.tagline}</p>
+    <div class="hero-meta">
+      <span><strong>{posts.length}</strong> {posts.length === 1 ? "post" : "posts"}</span>
+      <span>·</span>
+      <span>Static prose + client-side interactive widgets</span>
+      <span>·</span>
+      <a href={SITE.archiveUrl} rel="noopener">Looking for 2013–2017 posts? Visit the archive ↗</a>
+    </div>
+  </header>
+
+  <p class="label">Latest posts</p>
+  <h2>Read &amp; tinker</h2>
+
+  <div class="search-bar">
+    <input
+      id="post-search"
+      type="search"
+      placeholder="Filter posts by title, summary, or tag..."
+      aria-label="Filter posts"
+    />
+    <span id="post-count" class="search-count">
+      {posts.length} / {posts.length}
+    </span>
+  </div>
+
+  {
+    allTags.length > 0 && (
+      <div class="filter-strip" role="group" aria-label="Filter by tag">
+        <button class="filter-chip active" type="button" data-tag-filter="">
+          All
+        </button>
+        {allTags.map(([tag, count]) => (
+          <button class="filter-chip" type="button" data-tag-filter={tag.toLowerCase()}>
+            #{tag} ({count})
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <ul class="projects" id="post-list">
+    {
+      posts.map((post) => {
+        const searchBlob = [
+          post.data.title,
+          post.data.description,
+          ...post.data.tags,
+          post.data.authorship,
+        ]
+          .join(" ")
+          .toLowerCase();
+        const tagTokens = post.data.tags.map((t) => t.toLowerCase()).join("|");
+        return (
+          <li class="post-row" data-search={searchBlob} data-tags={tagTokens}>
+            <div class="post-row-main">
+              <h3>
+                <a href={postHref(post)}>{post.data.title}</a>
+              </h3>
+              <p>{post.data.description}</p>
+              {post.data.tags.length > 0 && (
+                <div class="tags">
+                  {post.data.tags.map((t) => (
+                    <a class="tag" href={`/tags/${tagSlug(t)}/`}>
+                      #{t}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div class="post-row-aside">
+              <time class="status" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+              <AuthorshipColophon authorship={post.data.authorship} compact />
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById("post-search");
+      var list = document.getElementById("post-list");
+      var countEl = document.getElementById("post-count");
+      var chips = [].slice.call(document.querySelectorAll("[data-tag-filter]"));
+      if (!list) return;
+
+      var items = [].slice.call(list.querySelectorAll(".post-row"));
+      var activeTag = "";
+
+      function apply() {
+        var q = input ? input.value.trim().toLowerCase() : "";
+        var visible = 0;
+        items.forEach(function (el) {
+          var hay = el.getAttribute("data-search") || "";
+          var tags = (el.getAttribute("data-tags") || "").split("|").filter(Boolean);
+          var matchText = !q || hay.indexOf(q) !== -1;
+          var matchTag = !activeTag || tags.indexOf(activeTag) !== -1;
+          var show = matchText && matchTag;
+          el.style.display = show ? "" : "none";
+          if (show) visible++;
+        });
+        if (countEl) countEl.textContent = visible + " / " + items.length;
+      }
+
+      if (input) input.addEventListener("input", apply);
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          activeTag = chip.getAttribute("data-tag-filter") || "";
+          chips.forEach(function (c) {
+            c.classList.toggle("active", c === chip);
+          });
+          apply();
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

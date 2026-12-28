@@ -1,0 +1,104 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import AuthorshipColophon from "@/components/AuthorshipColophon.astro";
+import GiscusComments from "@/components/GiscusComments.astro";
+import {
+  formatDateLong,
+  getPublishedPosts,
+  postHref,
+  postSlug,
+  tagSlug,
+  type BlogPost,
+} from "@/utils/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: postSlug(post) },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+  newerPost: BlogPost | null;
+  olderPost: BlogPost | null;
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  canonicalPath={postHref(post)}
+  activeNav="posts"
+  ogType="article"
+  ogImage={post.data.heroImage}
+>
+  <header class="hero hero-post" slot="hero">
+    <p class="label">
+      <time datetime={post.data.pubDate.toISOString()}>{formatDateLong(post.data.pubDate)}</time>
+      {
+        post.data.updatedDate && (
+          <>
+            {" · Updated "}
+            <time datetime={post.data.updatedDate.toISOString()}>
+              {formatDateLong(post.data.updatedDate)}
+            </time>
+          </>
+        )
+      }
+    </p>
+    <h1>{post.data.title}</h1>
+    <p class="role">{post.data.description}</p>
+    {
+      post.data.tags.length > 0 && (
+        <div class="tags tags-on-back">
+          {post.data.tags.map((t) => (
+            <a class="tag" href={`/tags/${tagSlug(t)}/`}>
+              #{t}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </header>
+
+  <AuthorshipColophon authorship={post.data.authorship} note={post.data.authorshipNote} />
+
+  <article class="post-body">
+    <Content />
+  </article>
+
+  {
+    (olderPost || newerPost) && (
+      <nav class="post-nav" aria-label="Adjacent posts">
+        <div>
+          {olderPost && (
+            <a href={postHref(olderPost)}>
+              <span class="nav-dir">← Older post</span>
+              {olderPost.data.title}
+            </a>
+          )}
+        </div>
+        <div class="next">
+          {newerPost && (
+            <a href={postHref(newerPost)}>
+              <span class="nav-dir">Newer post →</span>
+              {newerPost.data.title}
+            </a>
+          )}
+        </div>
+      </nav>
+    )
+  }
+
+  <GiscusComments />
+</BaseLayout>

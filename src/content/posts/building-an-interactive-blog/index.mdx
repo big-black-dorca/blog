@@ -1,0 +1,209 @@
+---
+title: "Why This Blog Has Interactive Widgets Inside Static Prose"
+description: "How we kept the 2013–2017 archive frozen, evaluated seven static stacks, and built blog.bigblackdorca.dev with Astro 7, MDX, Preact islands, Pelagic Lagoon design tokens, and Cloudflare Workers Static Assets."
+pubDate: 2026-12-28
+tags: ["architecture", "astro", "cloudflare", "ai-workflows"]
+authorship: "co-authored"
+authorshipNote: "Architecture decisions and editorial review by Roger; initial prose draft and interactive Preact widgets built with AI agents directly from our workspace research and scaffold."
+featured: true
+rssWidgetNotes:
+  - "Client JavaScript Payload by Post Type (interactive 4-series bar chart comparing Astro + Preact against React, Eleventy, SvelteKit, and Next.js)"
+  - "Two-Tier Widget Decision Tree (interactive guide for choosing between plain Markdown, Tier 1 primitives, and Tier 2 custom components)"
+  - "Cloudflare Deployment Trade-offs (tabbed comparison of Workers Static Assets vs Pages)"
+  - "Pre-Publish Review Checklist (interactive checklist persisted in localStorage)"
+---
+
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import FullBleedPhoto from "@/components/FullBleedPhoto.astro";
+import { Checklist, CompareView, DecisionTree } from "@widgets";
+import { StackWeightWidget } from "./StackWeightWidget";
+
+After moving 49 Drupal 7 posts from `blog.radj.me` (2013–2017) onto a zero-dependency static archive at [blog-archive.bigblackdorca.dev](https://blog-archive.bigblackdorca.dev), I wanted to start writing again—mostly about AI-driven projects, DevOps lessons, and systems I'm actually building.
+
+The rule I set up front was simple: **don't touch the frozen archive.** Every redirect from `radj.me`, every Disqus thread mapping, and every trailing-slash sitemap URL over there works cleanly today. Starting fresh on `blog.bigblackdorca.dev` gives us zero migration churn while letting the new blog do something static Markdown alone cannot: embed small, focused interactive widgets right inside the prose.
+
+<FieldNote tone="note" title="Field note · Archive boundary">
+  Old links from <code>radj.me</code> and <code>blog.radj.me</code> stay permanently 301-mapped to{" "}
+  <code>blog-archive.bigblackdorca.dev</code>. Keeping the archive frozen means we can iterate on
+  Astro, MDX widgets, and design tokens here with zero SEO risk.
+</FieldNote>
+
+## Zero-JS prose, islands only where they earn their keep
+
+When evaluating stacks (Astro, Eleventy, Hugo, SvelteKit, Next.js, Docusaurus, and VitePress), two constraints mattered most:
+
+1. **Prose pages should stay as lean as `bigblackdorca.dev`.** Shipping an 80–90 KB SPA framework just to render paragraphs and code blocks defeats the point.
+2. **Authoring interactive widgets should feel native in Markdown.** If adding a simulator or decision tree requires hand-wiring a separate bundler and mount script every time, I won't use it.
+
+<ReefSpotlight
+  kicker="Key learning · Pelagic Lagoon"
+  headline="Static prose should cost zero JavaScript—every kilobyte of client code has to earn its keep by letting the reader test an idea firsthand."
+  supporting="Astro 7 + MDX + Preact keeps plain articles at 0 KB of framework JS, while Editorial Instrument widgets hydrate lazily only when scrolled into view."
+/>
+
+With **Astro 7 + MDX + Preact**, regular prose ships zero framework JavaScript, and interactive widgets hydrate lazily via `client:visible`. Toggle the post scenarios below to see the client JS weight difference—this bar chart itself is a **Tier 2** colocated Preact component using our 4-series Lagoon, Amber, Indigo, and Slate chart palette:
+
+<StackWeightWidget client:visible />
+
+## Wide full-bleed photography inside a quiet reading grid
+
+Standard prose stays comfortably capped at `68ch` inside the `52rem` reading column so long-form writing never feels stretched. When a post includes underwater, aerial, or wide engineering photography, `<FullBleedPhoto />` breaks cleanly out to `64rem` with crisp `3px` corners while aligning its monospace caption right back to the prose edge:
+
+<FullBleedPhoto
+  src="/images/pelagic-horizon.svg"
+  alt="Pelagic Lagoon wide full-bleed breakout visual with sunlit teal and amber ocean rays"
+  caption="Wide Full-Bleed Breakout (64rem max width · 3px crisp corners · caption aligned to 52rem prose grid)"
+  credit="Pelagic Lagoon v1.0"
+/>
+
+## A two-tier widget model
+
+Not every interactive element deserves bespoke code. To keep posts maintainable and consistent with the *Orca Classic / Night Orca* theme toggle, every widget on this blog follows a two-tier rule:
+
+- **Tier 1 (80% of posts):** Reusable declarative MDX primitives (`DecisionTree`, `ParamSimulator`, `CompareView`, `Checklist`) documented in `WIDGETS.md`, each requiring a plain-text `fallbackSummary` for RSS readers and `<noscript>`.
+- **Tier 2 (20% of posts):** Colocated custom `.tsx` components placed in the same folder as a flagship post, type-checked by `astro check` at build time.
+
+<FieldNote tone="tip" title="Technical tip · Astro island props">
+  Never pass JavaScript functions as props from <code>.mdx</code> into a <code>client:visible</code>{" "}
+  Preact island—Astro serializes island props as JSON. Put declarative configs in Tier 1 primitives
+  and custom evaluation logic inside Tier 2 colocated <code>.tsx</code> files.
+</FieldNote>
+
+Try walking through the Tier 1 decision tree below—it's the exact rule we use when drafting a new post:
+
+<DecisionTree
+  client:visible
+  title="Should this section be prose, Tier 1, or Tier 2?"
+  subtitle="Walk through the criteria we use before adding JavaScript to a blog post."
+  fallbackSummary="Use plain Markdown for static explanations; pick a Tier 1 reusable MDX primitive for standard comparisons, checklists, calculators, or decision trees; build a Tier 2 colocated .tsx widget only for flagship custom visualizations."
+  startId="start"
+  nodes={{
+    start: {
+      kind: "question",
+      prompt: "Does reader interaction clarify a trade-off, parameter, or decision better than a static table?",
+      options: [
+        {
+          label: "No — prose, code, or a diagram is clearer",
+          detail: "Avoid adding JS for decoration.",
+          next: "plain",
+        },
+        {
+          label: "Yes — poking at choices or numbers makes it click",
+          detail: "Interactivity genuinely improves understanding.",
+          next: "pattern",
+        },
+      ],
+    },
+    pattern: {
+      kind: "question",
+      prompt: "Does it fit a repeatable pattern (decision tree, parameter slider, comparison, or checklist)?",
+      options: [
+        {
+          label: "Yes — one of the standard patterns works",
+          detail: "Keep MDX declarative and consistent.",
+          next: "tier1",
+        },
+        {
+          label: "No — it needs a custom chart, diagram, or mini-app",
+          detail: "Flagship project breakdown or bespoke demo.",
+          next: "tier2",
+        },
+      ],
+    },
+    plain: {
+      kind: "result",
+      badge: "0 KB JS",
+      headline: "Keep it plain Markdown / MDX",
+      summary: "Zero client JavaScript shipped. Use concise prose, FieldNote callouts, or code blocks instead.",
+    },
+    tier1: {
+      kind: "result",
+      badge: "Tier 1 Primitive",
+      headline: "Import from @widgets with client:visible",
+      summary: "Use DecisionTree, ParamSimulator, CompareView, or Checklist and provide a clear fallbackSummary for RSS and <noscript>.",
+    },
+    tier2: {
+      kind: "result",
+      badge: "Tier 2 Colocated Widget",
+      headline: "Colocate a custom .tsx component next to index.mdx",
+      summary: "Wrap it in WidgetFrame so it inherits Editorial Instrument styling, Orca Classic / Night Orca tokens, and <noscript> fallback automatically.",
+    },
+  }}
+/>
+
+## Why Cloudflare Workers Static Assets (not Pages)
+
+We kept `blog-archive` untouched on Cloudflare Pages, where it runs smoothly. For a brand-new site, Cloudflare's current standard is **Workers with Static Assets**—and since Cloudflare acquired the Astro team in early 2026, static Astro builds fit Workers natively with zero adapter boilerplate:
+
+<CompareView
+  client:visible
+  title="Cloudflare Workers Static Assets vs. Cloudflare Pages"
+  subtitle="Compare why new BBD properties target Workers Static Assets while frozen archives stay on Pages."
+  fallbackSummary="Cloudflare Workers Static Assets is Cloudflare's recommended standard for new projects with unlimited free static requests, PR preview aliases via wrangler versions upload, and zero-rewrite access to KV, D1, or Workers AI if server-backed widgets are added later."
+  options={[
+    {
+      id: "workers",
+      label: "Workers Static Assets (chosen)",
+      summary: "Cloudflare's active standard for new static and hybrid apps, serving dist/ directly from the edge with no Worker entrypoint required until you want one.",
+      rows: [
+        { aspect: "Status", value: "Actively prioritized; first-class Astro alignment." },
+        { aspect: "PR Previews", value: "Deterministic aliases via wrangler versions upload --preview-alias pr-<N>." },
+        { aspect: "Future Widgets", value: "Add a Worker route + KV/D1/Workers AI/Turnstile in the same project with zero migration." },
+        { aspect: "Static Requests", value: "Unlimited on free tier; pure static output has zero SSR CVE surface." },
+      ],
+    },
+    {
+      id: "pages",
+      label: "Cloudflare Pages (archive)",
+      summary: "Reliable legacy platform great for existing deployments like blog-archive.bigblackdorca.dev, but in maintenance mode for new features.",
+      rows: [
+        { aspect: "Status", value: "Maintenance mode; existing sites stay supported without forced migration." },
+        { aspect: "PR Previews", value: "Automatic branch preview URLs on *.pages.dev." },
+        { aspect: "Future Widgets", value: "Pages Functions lacks full parity with Workers features (Queues, Cron Triggers, etc.)." },
+        { aspect: "Static Requests", value: "Unlimited on free tier; 500 builds/month on free." },
+      ],
+    },
+  ]}
+/>
+
+## How AI-assisted posts get reviewed before shipping
+
+Every post on this blog discloses how it was made—`ai-drafted`, `co-authored`, or `human`—and goes through a local preview pass before anything hits `main`. You can check off our launch workflow right here (progress persists locally in your browser):
+
+<Checklist
+  client:visible
+  title="Pre-publish editorial & deploy checklist"
+  subtitle="Every post passes these checks before merging to main."
+  storageKey="launch-checklist-v1"
+  fallbackSummary="Verify real repo artifacts, confirm Orca Classic and Night Orca contrast, check mobile responsiveness, run astro check && astro build, and confirm zero hardcoded account IDs or secrets."
+  items={[
+    {
+      id: "grounding",
+      label: "Grounded in real artifacts",
+      detail: "Drafted from actual code, diffs, benchmarks, or lived engineering notes—no generic filler.",
+    },
+    {
+      id: "themes",
+      label: "Checked in both Orca Classic and Night Orca",
+      detail: "Toggle the top-right theme pill and verify every widget, callout, and code block stays legible.",
+    },
+    {
+      id: "fallback",
+      label: "RSS & <noscript> fallbacks present",
+      detail: "Every interactive widget includes a meaningful fallbackSummary and rssWidgetNotes entry.",
+    },
+    {
+      id: "build",
+      label: "Clean type-check and static build",
+      detail: "npm run build runs astro check && astro build with zero warnings or errors.",
+    },
+    {
+      id: "secrets",
+      label: "Zero hardcoded Cloudflare IDs or tokens",
+      detail: "wrangler.jsonc and GitHub Actions reference secrets only.",
+    },
+  ]}
+/>
+
+Toggle **Dark / Light** in the top bar, poke at the Editorial Instrument widgets, and check out the [frozen archive](https://blog-archive.bigblackdorca.dev) if you want a blast from 2013. More field notes coming soon.

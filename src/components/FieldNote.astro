@@ -1,0 +1,13 @@
+---
+interface Props {
+  title?: string;
+  tone?: "note" | "tip" | "warn";
+}
+
+const { title = "Field note", tone = "note" } = Astro.props;
+---
+
+<aside class={`field-note tone-${tone}`} aria-label={title}>
+  <div class="field-note-head">{title}</div>
+  <slot />
+</aside>

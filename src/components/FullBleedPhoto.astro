@@ -1,0 +1,23 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  credit?: string;
+  loading?: "lazy" | "eager";
+}
+
+const { src, alt, caption, credit, loading = "lazy" } = Astro.props;
+---
+
+<figure class="bleed-figure">
+  <img class="bleed-media" src={src} alt={alt} loading={loading} decoding="async" />
+  {
+    (caption || credit) && (
+      <figcaption class="bleed-caption">
+        {caption && <span>{caption}</span>}
+        {credit && <span class="bleed-credit">{credit}</span>}
+      </figcaption>
+    )
+  }
+</figure>

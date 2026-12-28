@@ -1,0 +1,22 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { SITE } from "@/site.config";
+---
+
+<BaseLayout title="404 — Not found" description="That page could not be found." canonicalPath="/404/">
+  <header class="hero" slot="hero">
+    <p class="label">404</p>
+    <h1>Nothing surfaced here.</h1>
+    <p class="role">
+      The page you asked for doesn't exist on <code>blog.bigblackdorca.dev</code>.
+    </p>
+  </header>
+
+  <div class="post-body">
+    <p>
+      Head back to the <a href="/">latest posts</a>, browse <a href="/tags/">all tags</a>, or check
+      the <a href={SITE.archiveUrl} rel="noopener">2013–2017 blog archive</a> if you followed an
+      older link.
+    </p>
+  </div>
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getPublishedPosts, tagSlug } from "@/utils/posts";
+
+const posts = await getPublishedPosts();
+const counts = new Map<string, { name: string; slug: string; count: number }>();
+
+for (const post of posts) {
+  for (const name of post.data.tags) {
+    const slug = tagSlug(name);
+    const existing = counts.get(slug);
+    if (existing) existing.count += 1;
+    else counts.set(slug, { name, slug, count: 1 });
+  }
+}
+
+const tags = [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+---
+
+<BaseLayout title="Tags" description="Browse Big Black Dorca Blog posts by topic." activeNav="tags" canonicalPath="/tags/">
+  <header class="hero" slot="hero">
+    <p class="label">Topics</p>
+    <h1>Tags</h1>
+    <p class="role">{tags.length} {tags.length === 1 ? "topic" : "topics"} across {posts.length} {posts.length === 1 ? "post" : "posts"}.</p>
+  </header>
+
+  <ul class="tag-grid">
+    {
+      tags.map((t) => (
+        <li>
+          <a class="tag-card" href={`/tags/${t.slug}/`}>
+            <strong>#{t.name}</strong>
+            <span class="status">{t.count} {t.count === 1 ? "post" : "posts"}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
