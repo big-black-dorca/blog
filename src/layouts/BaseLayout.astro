@@ -11,6 +11,7 @@ interface Props {
   activeNav?: "posts" | "tags" | "about" | "";
   ogType?: "website" | "article";
   ogImage?: string;
+  wideBelly?: boolean;
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   activeNav = "",
   ogType = "website",
   ogImage,
+  wideBelly = false,
 } = Astro.props;
 
 const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
@@ -106,7 +108,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.url).toString() : undefined;
     <Waves position="top" />
 
     <main class="belly">
-      <div class="inner">
+      <div class={wideBelly ? "inner inner-wide" : "inner"}>
         <slot />
       </div>
     </main>

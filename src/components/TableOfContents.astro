@@ -1,0 +1,169 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant: "sidebar" | "mobile";
+}
+
+const { headings, variant } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length >= 2 &&
+    (variant === "sidebar" ? (
+      <aside class="toc-sidebar" aria-label="Table of contents">
+        <div class="toc-sticky">
+          <div class="toc-head">
+            <span class="toc-kicker">
+              <span class="toc-dot" aria-hidden="true" />
+              On this page
+            </span>
+            <span class="toc-progress" data-toc-progress aria-hidden="true">
+              0%
+            </span>
+          </div>
+          <nav aria-label="On this page">
+            <ol class="toc-list">
+              {items.map((h) => (
+                <li class={`toc-item toc-depth-${h.depth}`}>
+                  <a class="toc-link" href={`#${h.slug}`} data-toc-link={h.slug}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <div class="toc-foot">
+            <a class="toc-top" href="#top">
+              ↑ Back to top
+            </a>
+          </div>
+        </div>
+      </aside>
+    ) : (
+      <details class="toc-mobile">
+        <summary class="toc-mobile-summary">
+          <span class="toc-kicker">
+            <span class="toc-dot" aria-hidden="true" />
+            On this page ({items.length})
+          </span>
+          <span class="toc-chevron" aria-hidden="true">
+            ▾
+          </span>
+        </summary>
+        <nav aria-label="On this page">
+          <ol class="toc-list toc-list-mobile">
+            {items.map((h) => (
+              <li class={`toc-item toc-depth-${h.depth}`}>
+                <a class="toc-link" href={`#${h.slug}`} data-toc-link={h.slug}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </details>
+    ))
+}
+
+{
+  items.length >= 2 && variant === "sidebar" && (
+    <script is:inline>
+      (function () {
+        var links = [].slice.call(document.querySelectorAll("[data-toc-link]"));
+        if (!links.length) return;
+
+        var seen = {};
+        var slugs = [];
+        links.forEach(function (a) {
+          var s = a.getAttribute("data-toc-link");
+          if (s && !seen[s]) {
+            seen[s] = true;
+            slugs.push(s);
+          }
+        });
+
+        var targets = slugs
+          .map(function (s) {
+            return document.getElementById(s);
+          })
+          .filter(Boolean);
+        if (!targets.length) return;
+
+        var progressEl = document.querySelector("[data-toc-progress]");
+        var article = document.querySelector(".post-body");
+        var activeSlug = slugs[0];
+
+        function setActive(slug) {
+          if (!slug || slug === activeSlug) return;
+          activeSlug = slug;
+          links.forEach(function (a) {
+            var match = a.getAttribute("data-toc-link") === slug;
+            a.classList.toggle("active", match);
+            if (match) a.setAttribute("aria-current", "location");
+            else a.removeAttribute("aria-current");
+          });
+        }
+
+        // Mark initial active heading
+        links.forEach(function (a) {
+          var match = a.getAttribute("data-toc-link") === activeSlug;
+          a.classList.toggle("active", match);
+          if (match) a.setAttribute("aria-current", "location");
+        });
+
+        var ticking = false;
+        function updateOnScroll() {
+          ticking = false;
+          var offset = 120;
+          var current = targets[0].id;
+          for (var i = 0; i < targets.length; i++) {
+            var rect = targets[i].getBoundingClientRect();
+            if (rect.top <= offset) {
+              current = targets[i].id;
+            } else {
+              break;
+            }
+          }
+          // If scrolled to the very bottom, highlight the final section
+          if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+            current = targets[targets.length - 1].id;
+          }
+          setActive(current);
+
+          if (progressEl && article) {
+            var aRect = article.getBoundingClientRect();
+            var start = aRect.top + window.scrollY - 80;
+            var total = Math.max(1, article.offsetHeight - window.innerHeight * 0.55);
+            var pct = Math.min(100, Math.max(0, Math.round(((window.scrollY - start) / total) * 100)));
+            progressEl.textContent = pct + "%";
+          }
+        }
+
+        function onScroll() {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateOnScroll);
+          }
+        }
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+        updateOnScroll();
+
+        // Collapse mobile ToC after tapping a jump link
+        var mobileToc = document.querySelector(".toc-mobile");
+        if (mobileToc) {
+          mobileToc.addEventListener("click", function (e) {
+            var t = e.target;
+            if (t && t.closest && t.closest("a.toc-link")) {
+              mobileToc.removeAttribute("open");
+            }
+          });
+        }
+      })();
+    </script>
+  )
+}
