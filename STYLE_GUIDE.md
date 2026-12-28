@@ -8,6 +8,7 @@ This guide governs every post published on `blog.bigblackdorca.dev`, whether wri
 - **Show, don't pad:** Cut throat-clearing intros ("In today's fast-paced AI landscape..."), marketing buzzwords, and hollow conclusions. Open with the concrete problem, constraint, or artifact.
 - **Concrete artifacts first:** Anchor posts in real repos, commits, diffs, architectures, metrics, failures, and trade-offs. If a claim isn't verified against code or real measurements, cut it or mark it as an estimate.
 - **Short paragraphs & scannable rhythm:** Favor 2–4 sentence paragraphs at `18px` (`--text-base`, `max-width: 68ch`), crisp subheadings (`##`), bullet lists with bold lead-ins, and focused code snippets.
+- **Target length (2–3 minutes of reading):** Aim for **~350–500 words of prose** (accounting for time spent exploring 1–2 interactive widgets). Cut anything that repeats what a callout or widget already communicates.
 
 ## 2. Frontmatter Contract
 
