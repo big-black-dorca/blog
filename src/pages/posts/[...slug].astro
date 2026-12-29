@@ -48,6 +48,7 @@ const hasToc = tocHeadings.length >= 2;
 >
   <header class="hero hero-post" slot="hero">
     <p class="label">
+      {post.data.draft && <span class="hero-draft-pill">Draft · Not published</span>}
       <time datetime={post.data.pubDate.toISOString()}>{formatDateLong(post.data.pubDate)}</time>
       {
         post.data.updatedDate && (

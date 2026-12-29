@@ -43,7 +43,7 @@ Use our zero-JS editorial MDX components deliberately—restraint keeps them pun
 
 - **`<FieldNote tone="note" | "tip" | "warn" title="...">`** (`@/components/FieldNote.astro`) — Quiet inline callout (`--belly-tint` fill, `3px` left border, `16px` copy) for everyday tips, caveats, or editorial context.
 - **`<ReefSpotlight kicker="..." headline="..." supporting="..." />`** (`@/components/ReefSpotlight.astro`) — Signature Moalboal Reef underwater sun-ray card (`22px` bold `Sora` headline, AAA contrast in both themes). **Limit to 1–2 per post max** for core learnings or thesis pull quotes.
-- **`<FullBleedPhoto src="..." alt="..." caption="..." credit="..." />`** (`@/components/FullBleedPhoto.astro`) — Wide full-bleed photography breakout (`64rem` max width, crisp `3px` corners, `14px` mono caption aligned back to the `52rem` prose grid). Strip EXIF GPS metadata before committing photos.
+- **`<FullBleedPhoto src="..." alt="..." caption="..." credit="..." />`** (`@/components/FullBleedPhoto.astro`) — Edge-to-edge full-bleed photography (`100vw`, zero horizontal margins, `0px` corners, layering above sticky sidebars, with a `14px` mono caption aligned to the `52rem` prose grid). Strip EXIF GPS metadata before committing photos.
 
 ## 5. Interactive Widgets ("Editorial Instrument")
 

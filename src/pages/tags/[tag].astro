@@ -53,6 +53,7 @@ const { tagName, posts } = Astro.props;
             <p>{post.data.description}</p>
           </div>
           <div class="post-row-aside">
+            {post.data.draft && <span class="status warn">Draft</span>}
             <time class="status" datetime={post.data.pubDate.toISOString()}>
               {formatDate(post.data.pubDate)}
             </time>

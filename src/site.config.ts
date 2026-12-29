@@ -1,9 +1,9 @@
 export const SITE = {
   title: "Big Black Dorca Blog",
   shortTitle: "blog",
-  tagline: "Interactive field notes on software engineering, DevOps, and AI-driven projects.",
+  tagline: "Engineering field notes on software architecture, DevOps, and AI-driven projects.",
   description:
-    "Interactive engineering notes, AI-driven project breakdowns, and experiments by Roger (Radj) at Big Black Dorca.",
+    "Engineering field notes, architecture breakdowns, and project write-ups by Roger (Radj) at Big Black Dorca.",
   url: "https://blog.bigblackdorca.dev",
   mainSiteUrl: "https://bigblackdorca.dev",
   archiveUrl: "https://blog-archive.bigblackdorca.dev",

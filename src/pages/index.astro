@@ -18,19 +18,19 @@ const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
 <BaseLayout activeNav="posts" canonicalPath="/">
   <header class="hero" slot="hero">
     <p class="label">Big Black Dorca · Writing</p>
-    <h1>Interactive engineering field notes.</h1>
+    <h1>Engineering field notes.</h1>
     <p class="role">{SITE.tagline}</p>
     <div class="hero-meta">
       <span><strong>{posts.length}</strong> {posts.length === 1 ? "post" : "posts"}</span>
       <span>·</span>
-      <span>Static prose + client-side interactive widgets</span>
+      <span>Software, DevOps &amp; AI projects</span>
       <span>·</span>
       <a href={SITE.archiveUrl} rel="noopener">Looking for 2013–2017 posts? Visit the archive ↗</a>
     </div>
   </header>
 
-  <p class="label">Latest posts</p>
-  <h2>Read &amp; tinker</h2>
+  <p class="label">Posts</p>
+  <h2>Latest writing</h2>
 
   <div class="search-bar">
     <input
@@ -89,6 +89,7 @@ const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
               )}
             </div>
             <div class="post-row-aside">
+              {post.data.draft && <span class="status warn">Draft</span>}
               <time class="status" datetime={post.data.pubDate.toISOString()}>
                 {formatDate(post.data.pubDate)}
               </time>

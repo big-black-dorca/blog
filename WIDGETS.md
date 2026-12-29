@@ -24,7 +24,7 @@ Import directly in `.mdx` (no `client:*` directive needed):
 
 - **`<FieldNote tone="note" | "tip" | "warn" title="...">`** (`@/components/FieldNote.astro`) — Quiet inline callout (`--belly-tint`, `3px` left border, `16px` copy).
 - **`<ReefSpotlight kicker="..." headline="..." supporting="..." />`** (`@/components/ReefSpotlight.astro`) — Signature Moalboal Reef sun-ray card for key learnings & pull quotes (**1–2 per post max**).
-- **`<FullBleedPhoto src="..." alt="..." caption="..." credit="..." />`** (`@/components/FullBleedPhoto.astro`) — Wide full-bleed photo breakout (`64rem`, crisp `3px` corners, `14px` mono caption aligned to the `52rem` prose grid).
+- **`<FullBleedPhoto src="..." alt="..." caption="..." credit="..." />`** (`@/components/FullBleedPhoto.astro`) — Edge-to-edge full-bleed photography (`100vw`, zero horizontal margins, `0px` corners, `14px` mono caption aligned to the `52rem` prose grid).
 
 ---
 

@@ -1,6 +1,6 @@
 /* ==========================================================================
  * Big Black Dorca — Canonical Design Tokens ("Pelagic Lagoon")
- * Version: 1.0 (synced from workspace design-system/tokens.css)
+ * Version: 1.2 (synced from workspace design-system/tokens.css)
  *
  * Neutrals: Pure Orca Classic (#0a0a0b / #f7f7f5) & Night Orca (#050506 / #1c1e24)
  * Accents:  Pelagic Lagoon Teal (#12787d / #48bdbc) + Warm Sun-Glint Amber (#9e610c / #e8b04b)
@@ -80,9 +80,25 @@
   /* ---------- Geometry & Layout (Crisp & Flat-Layered) ---------- */
   --radius-pill: 999px;               /* Buttons, chips, badges, search inputs */
   --radius-card: 10px;                /* Editorial Instrument widgets, Reef Spotlight, code */
-  --radius-media: 3px;                /* Wide full-bleed photography (2-4px crisp) */
+  --radius-inner: 4px;                /* Concentric inner corners inside 10px cards */
+  --radius-media: 3px;                /* Inline & gallery grid photography (2-4px crisp) */
+  --radius-bleed: 0px;                /* Edge-to-edge full-bleed hero/prose photography */
   --measure-prose: 52rem;             /* Standard reading container */
-  --measure-bleed: 64rem;             /* Wide full-bleed media breakout */
+  --measure-bleed: 100vw;             /* Edge-to-edge full-bleed media (0 horizontal margins) */
+
+  /* ---------- Motion, Tactility & Layering ---------- */
+  --dur-fast: 140ms;                  /* Snappy border, wash & chip feedback */
+  --dur-med: 260ms;                   /* Theme swaps, panels & subtle reveals */
+  --dur-slow: 380ms;                  /* Wave-to-ukulele morphs & lightbox fade */
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --ease-tactile: cubic-bezier(0.25, 1, 0.5, 1);   /* Crisp physical button/chip press */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);  /* Weighted entrances & reveals */
+  --ease-wave: cubic-bezier(0.22, 1, 0.36, 1);
+  --press-scale: 0.975;               /* Tactile detent on pill buttons/controls */
+
+  --z-topbar: 20;
+  --z-easter-egg: 30;                 /* Strummable ukulele wave overlay */
+  --z-lightbox: 50;                   /* Full-bleed chrome-free photo lightbox */
 
   color-scheme: light;
 }

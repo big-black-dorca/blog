@@ -57,12 +57,20 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.url).toString() : undefined;
     />
     <script is:inline>
       (function () {
-        var saved = localStorage.getItem("bbd-theme");
+        var param = window.URLSearchParams
+          ? new URLSearchParams(window.location.search).get("theme")
+          : null;
+        var saved = null;
+        try {
+          saved = localStorage.getItem("bbd-theme");
+        } catch (e) {}
         var theme =
-          saved ||
-          (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light");
+          param === "dark" || param === "light"
+            ? param
+            : saved ||
+              (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light");
         document.documentElement.setAttribute("data-theme", theme);
       })();
     </script>
@@ -94,9 +102,14 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.url).toString() : undefined;
               class="theme-toggle"
               type="button"
               aria-label="Toggle dark and light mode"
+              aria-pressed="false"
             >
-              <span class="theme-icon" aria-hidden="true">◐</span>
-              <span class="theme-label">Theme</span>
+              <svg class="theme-swatch" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="7" class="swatch-back" />
+                <path class="swatch-belly" d="M 1 9.2 C 5 6.8, 11 11.2, 15 8.6 A 7 7 0 0 1 1 9.2 Z" />
+                <circle cx="8" cy="8" r="7" class="swatch-ring" />
+              </svg>
+              <span class="theme-label">Dark</span>
             </button>
           </nav>
         </div>
@@ -149,7 +162,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.url).toString() : undefined;
           </li>
         </ul>
         <footer>
-          <span>© 2026 Roger · blog.bigblackdorca.dev · Built with Astro + MDX + Preact</span>
+          <span>© 2026 Roger · blog.bigblackdorca.dev · Engineering field notes</span>
           <a href="#top" class="footer-orca" aria-label="Back to top">
             <OrcaMark />
           </a>
@@ -157,27 +170,108 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.url).toString() : undefined;
       </div>
     </div>
 
+    <div class="belly-peek" id="belly-peek" aria-hidden="true">
+      <svg class="belly-peek-wave" viewBox="0 0 1200 32" preserveAspectRatio="none">
+        <path class="belly-peek-fill" d="M0 32 L0 18 C320 2 840 28 1200 12 L1200 32 Z" />
+        <path class="belly-peek-line" d="M0 18 C320 2 840 28 1200 12" />
+      </svg>
+    </div>
+    <div class="theme-toast" id="theme-toast" role="status" aria-live="polite">
+      <span class="theme-toast-dot" aria-hidden="true"></span>
+      <span class="theme-toast-text"></span>
+    </div>
+
     <script is:inline>
       (function () {
         var root = document.documentElement;
-        var btn = document.getElementById("theme-toggle");
-        if (btn) {
-          var label = btn.querySelector(".theme-label");
-          var icon = btn.querySelector(".theme-icon");
-          function sync() {
+        var themeBtn = document.getElementById("theme-toggle");
+        var bellyPeek = document.getElementById("belly-peek");
+        var themeToast = document.getElementById("theme-toast");
+        var themeToastText = themeToast ? themeToast.querySelector(".theme-toast-text") : null;
+        var bellySection = document.querySelector(".belly");
+        var peekTimer = null;
+
+        function hideThemeHint() {
+          if (peekTimer) {
+            clearTimeout(peekTimer);
+            peekTimer = null;
+          }
+          if (bellyPeek) bellyPeek.classList.remove("is-visible");
+          if (themeToast) themeToast.classList.remove("is-visible");
+        }
+
+        function showThemeHint(theme) {
+          var msg =
+            theme === "dark"
+              ? "Night Orca · dark slate belly below ↓"
+              : "Orca Classic · bright belly below ↓";
+          var bellyBelowFold =
+            !bellySection || bellySection.getBoundingClientRect().top > window.innerHeight - 60;
+
+          if (themeToastText) themeToastText.textContent = msg;
+          if (!bellyBelowFold) {
+            hideThemeHint();
+            return;
+          }
+
+          if (peekTimer) clearTimeout(peekTimer);
+          if (bellyPeek) bellyPeek.classList.add("is-visible");
+          if (themeToast) themeToast.classList.add("is-visible");
+          peekTimer = setTimeout(hideThemeHint, 1650);
+        }
+
+        if (themeBtn) {
+          var label = themeBtn.querySelector(".theme-label");
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          function syncTheme() {
             var cur = root.getAttribute("data-theme") === "dark" ? "dark" : "light";
             if (label) label.textContent = cur === "dark" ? "Light" : "Dark";
-            if (icon) icon.textContent = cur === "dark" ? "☀" : "☾";
-            btn.setAttribute("aria-pressed", cur === "dark" ? "true" : "false");
+            themeBtn.setAttribute("aria-pressed", cur === "dark" ? "true" : "false");
+            if (themeMeta) themeMeta.setAttribute("content", cur === "dark" ? "#050506" : "#0a0a0b");
           }
-          sync();
-          btn.addEventListener("click", function () {
+          syncTheme();
+          themeBtn.addEventListener("click", function () {
             var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
             root.setAttribute("data-theme", next);
-            localStorage.setItem("bbd-theme", next);
-            sync();
+            try {
+              localStorage.setItem("bbd-theme", next);
+            } catch (e) {}
+            syncTheme();
+            showThemeHint(next);
             window.dispatchEvent(new CustomEvent("bbd-theme-change", { detail: { theme: next } }));
           });
+          if (window.matchMedia) {
+            var colorMq = matchMedia("(prefers-color-scheme: dark)");
+            if (colorMq.addEventListener) {
+              colorMq.addEventListener("change", function (e) {
+                var saved = null;
+                try {
+                  saved = localStorage.getItem("bbd-theme");
+                } catch (err) {}
+                if (!saved) {
+                  var next = e.matches ? "dark" : "light";
+                  root.setAttribute("data-theme", next);
+                  syncTheme();
+                  window.dispatchEvent(
+                    new CustomEvent("bbd-theme-change", { detail: { theme: next } })
+                  );
+                }
+              });
+            }
+          }
+          window.addEventListener(
+            "scroll",
+            function () {
+              if (
+                peekTimer &&
+                bellySection &&
+                bellySection.getBoundingClientRect().top <= window.innerHeight - 60
+              ) {
+                hideThemeHint();
+              }
+            },
+            { passive: true }
+          );
         }
 
         var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
