@@ -7,6 +7,7 @@ import TableOfContents from "@/components/TableOfContents.astro";
 import {
   formatDateLong,
   getPublishedPosts,
+  getRoutablePosts,
   postHref,
   postSlug,
   tagSlug,
@@ -14,15 +15,22 @@ import {
 } from "@/utils/posts";
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  return posts.map((post, index) => ({
-    params: { slug: postSlug(post) },
-    props: {
-      post,
-      newerPost: index > 0 ? posts[index - 1] : null,
-      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
-    },
-  }));
+  const published = await getPublishedPosts();
+  const routable = await getRoutablePosts();
+  const publishedIndex = new Map(published.map((p, idx) => [p.id, idx]));
+
+  return routable.map((post) => {
+    const idx = publishedIndex.get(post.id);
+    const isPublished = idx !== undefined;
+    return {
+      params: { slug: postSlug(post) },
+      props: {
+        post,
+        newerPost: isPublished && idx > 0 ? published[idx - 1] : null,
+        olderPost: isPublished && idx < published.length - 1 ? published[idx + 1] : null,
+      },
+    };
+  });
 }
 
 interface Props {

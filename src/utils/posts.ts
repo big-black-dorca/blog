@@ -37,6 +37,11 @@ export function formatDateLong(date: Date): string {
 }
 
 export async function getPublishedPosts(): Promise<BlogPost[]> {
+  const all = await getCollection("posts", ({ data }) => !data.draft);
+  return all.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+}
+
+export async function getRoutablePosts(): Promise<BlogPost[]> {
   const all = await getCollection("posts", ({ data }) =>
     import.meta.env.PROD ? !data.draft : true
   );
