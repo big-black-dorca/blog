@@ -13,15 +13,13 @@ export const SITE = {
 } as const;
 
 /**
- * Giscus (GitHub Discussions) configuration.
- * Once `big-black-dorca/blog` exists with GitHub Discussions enabled and the
- * Giscus GitHub App installed (https://giscus.app), fill in `repoId` and `categoryId`.
+ * Giscus (GitHub Discussions) configuration for `big-black-dorca/blog`.
  */
 export const GISCUS = {
   repo: "big-black-dorca/blog",
-  repoId: "",
+  repoId: "R_kgDOWkX23Q",
   category: "Blog Comments",
-  categoryId: "",
+  categoryId: "DIC_kwDOWkX23c4DOt3C",
   mapping: "pathname",
   strict: "0",
   reactionsEnabled: "1",
