@@ -12,6 +12,11 @@ export const SITE = {
   email: "yo@bigblackdorca.dev",
 } as const;
 
+export const TAG_INTROS: Record<string, string> = {
+  "build-my-dance":
+    "One dancer, a team made only of AI agents, and an app for Casino, the Cuban dance many people call salsa cubana. These posts tell the story in order, including the parts that broke.",
+};
+
 /**
  * Giscus (GitHub Discussions) configuration for `big-black-dorca/blog`.
  */

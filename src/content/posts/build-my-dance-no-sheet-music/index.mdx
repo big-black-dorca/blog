@@ -1,0 +1,164 @@
+---
+title: "The dance with no sheet music"
+description: "An old wish for Casino sheet music, an AI agent that interviewed me first, and a matching engine with no generative AI inside."
+pubDate: 2026-12-30T08:00:00Z
+tags: ["build-my-dance", "casino", "ai-workflows"]
+series: "build-my-dance"
+seriesTitle: "Build My Dance · Season 1"
+seriesOrder: 1
+shoes: "dancer"
+authorship: "co-authored"
+authorshipNote: "Dance framing, personal story, and final edits by Roger; prose drafted from project logs and interactive move-chain widget built with AI agents."
+rssWidgetNotes:
+  - "What can come next? (interactive Casino move decision tree showing how ending positions constrain the next move)"
+---
+
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DecisionTree } from "@widgets";
+
+A musician who forgets a tune can go back to the page. A dancer who forgets a move goes back to a shaky phone video, if there is one.
+
+I dance Casino. You may know it as salsa cubana, the name it often travels under outside Cuba. Casino is its proper name. It comes from the *casinos deportivos*, the Havana social clubs where people danced it in the 1950s, and its roots go deeper, into son and Afro-Cuban rumba. For a long time I’ve carried the same wish: show me which moves I can do next, based on where the last one ended. Let me see it, and let me share it.
+
+Every move leaves you and your partner somewhere. You’re holding certain hands, facing a certain way, with one foot free. Some moves flow straight out of that position. Others would need a hand you’ve already given away.
+
+<ReefSpotlight
+  kicker="The idea"
+  headline="Where one move ends decides what can come next."
+/>
+
+Try it. Pick a move, see where it leaves you, then pick the next one.
+
+<DecisionTree
+  client:visible
+  title="What can come next?"
+  subtitle="You’re dancing Casino. Every move leaves you somewhere new."
+  fallbackSummary="Starting in Open, “Basic step, cross the hands” leads into Sombrero, and then Dile que no brings you back to Open. Going straight from Open to Sombrero needs a hand change, because Sombrero starts with both hands crossed."
+  startId="open"
+  nodes={{
+    open: {
+      kind: "question",
+      prompt: "You are in Open: facing each other, one hand held.",
+      options: [
+        {
+          label: "Basic step, cross the hands",
+          detail: "Ends in Crossed hands",
+          next: "crossed",
+        },
+        {
+          label: "Enchufla",
+          detail: "Ends in Caída",
+          next: "caida",
+        },
+        {
+          label: "Sombrero",
+          detail: "Try going straight into Sombrero from one hand",
+          next: "hand-change",
+        },
+      ],
+    },
+    "hand-change": {
+      kind: "result",
+      badge: "Hand change",
+      headline: "Hand change needed",
+      summary: "Sombrero starts with both hands crossed. Right now you’re only holding one.",
+    },
+    crossed: {
+      kind: "question",
+      prompt: "You are in Crossed hands: facing each other, both hands joined and crossed.",
+      options: [
+        {
+          label: "Sombrero",
+          detail: "Ends in Caída",
+          next: "caida",
+        },
+        {
+          label: "Dile que no",
+          detail: "Try leading Dile que no face to face",
+          next: "crossed-mismatch",
+        },
+      ],
+    },
+    "crossed-mismatch": {
+      kind: "result",
+      badge: "Stance mismatch",
+      headline: "Stance mismatch",
+      summary: "Dile que no starts in Caída, with the follower at the leader’s side. You’re still face to face.",
+    },
+    caida: {
+      kind: "question",
+      prompt: "You are in Caída: the follower at the leader’s right side.",
+      options: [
+        {
+          label: "Dile que no",
+          detail: "Brings you back to Open",
+          next: "sequence-done",
+        },
+        {
+          label: "Enchufla",
+          detail: "Try starting Enchufla from Caída",
+          next: "caida-mismatch",
+        },
+      ],
+    },
+    "sequence-done": {
+      kind: "result",
+      badge: "Sequence complete",
+      headline: "You just wrote a sequence.",
+      summary: "Read the trail above: that’s sheet music for dance. You’re back in Open, ready to go again.",
+    },
+    "caida-mismatch": {
+      kind: "result",
+      badge: "Stance mismatch",
+      headline: "Stance mismatch",
+      summary: "Enchufla starts in Open, face to face. Dile que no would get you there.",
+    },
+  }}
+/>
+
+<FieldNote title="A note on names">
+  Casino lives in the people who dance it, not in a rulebook. Moves and their names change from teacher to teacher and from city to city, and that’s part of its beauty. Build My Dance isn’t trying to set a standard. The names come from the teachers I learned from, and I’m grateful to every one of them. The choices are mine. If you know a move by another name, you’re not wrong, and I’d love to hear it.
+</FieldNote>
+
+Dancers learn this in the body. I wanted it on a page too.
+
+It’s personal as well. Dancing is how my partner and I began, so this was never going to be a neutral side project.
+
+That’s how Build My Dance started: sheet music for dance.
+
+## The interview
+
+I’m also a software engineer, so the obvious first step was to write code. Instead, I had an AI agent interview me.
+
+It read my design notes and listed the places where I contradicted myself. Then it asked what a position is made of. Its own suggestion included a “slot”, the straight line that some salsa styles travel along.
+
+Casino has no slot. Partners circle each other. We threw that part out and kept three things: the hands, how the partners face each other, and the free foot.
+
+It was one word in a list, but every suggestion the app makes is built on that list.
+
+It also asked how long a bar is. A musician would call eight counts two bars. Dancers count to eight and start again, so in Build My Dance, eight counts make one bar.
+
+## The twist
+
+AI agents write the code for this app, but there is no generative AI inside it.
+
+When it suggests a next move, nothing is being imagined. Two positions fit together or they don’t. If they don’t, the app tells you and lets you carry on, because it’s your dance.
+
+Within a week, the first version of that matching worked.
+
+## What I’d pass on
+
+<ReefSpotlight
+  kicker="Key learning"
+  headline="Before you ask an AI to build your idea, ask it to interview you."
+  supporting="The useful questions are about the things you know so well that you never wrote them down."
+/>
+
+<FieldNote tone="tip" title="Agent log · 23 November">
+  “The engine core for Phase 1: which moves physically connect.”
+</FieldNote>
+
+**What do you call it?** If your teacher used another name for one of the moves above, tell me in the comments.
+
+*Next: [I hire a whole team of agents, and end up carrying their messages.](/posts/build-my-dance-message-bus/)*

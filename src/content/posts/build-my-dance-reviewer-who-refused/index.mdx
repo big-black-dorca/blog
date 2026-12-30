@@ -1,0 +1,61 @@
+---
+title: "The reviewer who refused"
+description: "I asked an AI agent to review a change and it turned me down—because its own name was in the history, and I had forgotten."
+pubDate: 2026-12-30T10:00:00Z
+tags: ["build-my-dance", "ai-workflows", "code-review"]
+series: "build-my-dance"
+seriesTitle: "Build My Dance · Season 1"
+seriesOrder: 3
+shoes: "product-owner"
+authorship: "co-authored"
+authorshipNote: "Real event from the project learnings ledger and final edits by Roger; prose drafted with AI agents."
+---
+
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+
+I asked one of our separate, named reviewers to check a change. It said no.
+
+Nothing was broken. It had looked through the history of the change, found its own name there and stopped. It couldn’t review work it had helped write, so it suggested another reviewer.
+
+It was right. Earlier, I had asked that same agent to contribute to the change. Then I forgot.
+
+## On GitHub, everyone is me
+
+My whole team looks like one person on GitHub, because every agent works through my account. Read the list of changes and it seems that I write the code, review the code and thank myself for the thorough review.
+
+The agents can’t tell themselves apart by nature either. The developer and the reviewer can be the same AI model, given a different job.
+
+So every agent has a name, such as `app-dev-1` or `infra-rev-1`. It puts that name at the start of each comment, and each change carries a label saying who wrote it.
+
+## A rule needs something to check
+
+We already had the rule: whoever writes a change never reviews it.
+
+A rule like that usually depends on somebody remembering who did what. Here, that somebody was me. I was starting agents, stopping them and pointing them at new work, and I had already lost track.
+
+The names turned the rule into something an agent could look up. It didn’t have to trust me. It didn’t have to remember anything either. A brand new agent, reading the same history, could have reached the same answer.
+
+<ReefSpotlight
+  kicker="Key learning"
+  headline="If independence matters, put it in the record, not in someone’s memory."
+  supporting="Especially if that someone is you."
+/>
+
+## What a name doesn’t fix
+
+A different name proves who wrote what. It doesn’t prove a fresh opinion. Two agents built on the same model can share the same blind spots.
+
+That’s why a reviewer starts without hearing the author’s side, as I described in [episode 2](/posts/build-my-dance-message-bus/). It’s also why the riskiest changes still come to me.
+
+## What I’d pass on
+
+Name your agents on the first day, and have them sign everything they touch. It costs almost nothing, and it’s hard to rebuild later.
+
+Then notice the first time one of them uses that record to tell you no. I had set up a team to follow my instructions. This was the first time I saw it follow the rules instead.
+
+<FieldNote tone="tip" title="The rule it followed">
+  “The authoring agent MUST NOT review its own PR.”
+</FieldNote>
+
+*Next (coming soon): the agents warn us, in writing, about exactly what will break.*

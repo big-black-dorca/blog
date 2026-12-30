@@ -1,7 +1,15 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import AuthorshipColophon from "@/components/AuthorshipColophon.astro";
-import { formatDate, getPublishedPosts, postHref, tagSlug, type BlogPost } from "@/utils/posts";
+import { TAG_INTROS } from "@/site.config";
+import {
+  formatDate,
+  getPublishedPosts,
+  postHref,
+  sortPostsForTag,
+  tagSlug,
+  type BlogPost,
+} from "@/utils/posts";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -18,7 +26,7 @@ export async function getStaticPaths() {
 
   return [...bySlug.entries()].map(([slug, data]) => ({
     params: { tag: slug },
-    props: { tagName: data.name, posts: data.posts },
+    props: { tagName: data.name, posts: sortPostsForTag(data.posts) },
   }));
 }
 
@@ -28,18 +36,25 @@ interface Props {
 }
 
 const { tagName, posts } = Astro.props;
+const slug = tagSlug(tagName);
+const tagIntro = TAG_INTROS[slug];
 ---
 
 <BaseLayout
   title={`#${tagName}`}
-  description={`Posts tagged #${tagName} on Big Black Dorca Blog.`}
+  description={tagIntro ?? `Posts tagged #${tagName} on Big Black Dorca Blog.`}
   activeNav="tags"
-  canonicalPath={`/tags/${tagSlug(tagName)}/`}
+  canonicalPath={`/tags/${slug}/`}
 >
   <header class="hero" slot="hero">
     <p class="label">Topic</p>
     <h1>#{tagName}</h1>
-    <p class="role">{posts.length} {posts.length === 1 ? "post" : "posts"} · <a href="/tags/">All tags</a></p>
+    {tagIntro && <p class="role">{tagIntro}</p>}
+    <div class="hero-meta">
+      <span><strong>{posts.length}</strong> {posts.length === 1 ? "post" : "posts"}</span>
+      <span>·</span>
+      <a href="/tags/">All tags</a>
+    </div>
   </header>
 
   <ul class="projects">
@@ -53,6 +68,10 @@ const { tagName, posts } = Astro.props;
             <p>{post.data.description}</p>
           </div>
           <div class="post-row-aside">
+            {post.data.seriesHub && <span class="status live">Series guide</span>}
+            {typeof post.data.seriesOrder === "number" && (
+              <span class="status">Ep {post.data.seriesOrder}</span>
+            )}
             {post.data.draft && <span class="status warn">Draft</span>}
             <time class="status" datetime={post.data.pubDate.toISOString()}>
               {formatDate(post.data.pubDate)}

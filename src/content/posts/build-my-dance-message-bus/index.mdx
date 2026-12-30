@@ -1,0 +1,163 @@
+---
+title: "I hired a team and became its message bus"
+description: "I set up four AI agents to work while I couldn't, then realized the slowest connection in the whole system was me."
+pubDate: 2026-12-30T09:00:00Z
+tags: ["build-my-dance", "ai-workflows", "product"]
+series: "build-my-dance"
+seriesTitle: "Build My Dance · Season 1"
+seriesOrder: 2
+shoes: "product-owner"
+authorship: "co-authored"
+authorshipNote: "Real workflow rules, GitHub metrics, and final edits by Roger; prose drafted from project logs and interactive decision/data widgets built with AI agents."
+rssWidgetNotes:
+  - "Does this need you? (interactive decision tree to sort waiting items into design away, let them decide, or own it)"
+  - "What waiting for a human costs (measured median merge time comparing changes that need Roger to merge vs. those that don't)"
+---
+
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DataComparison, DecisionTree } from "@widgets";
+
+I have between 30 minutes and an hour a day for this project. The rest goes to my job and my family.
+
+So I needed a team that could keep working when I couldn’t. In late November I set one up: two developers and two reviewers. One pair looked after the app people see. The other looked after everything underneath it. All four were AI agents. I was the only human.
+
+It worked, and that turned out to be the problem.
+
+## Everything came to me
+
+The agents were careful. When a spec was silent, they chose something sensible and wrote it down for me to confirm. One agent opened a list of these choices for the week. Another opened a second list for the same week, under a different date.
+
+The reviews came to me too. A reviewer would find a problem in its chat. I’d carry the comment to the developer’s chat, then carry the answer back.
+
+I had built a team that could work around the clock, and given it one slow connection: me. It wasn’t the first team I’d done that to.
+
+## Two rules
+
+**The first was about decisions.** If a choice is cheap to undo, the agent makes it and logs it. If I say nothing, it stands. If a choice is expensive to undo, such as how we store people’s data, the agent stops and asks me before building on it.
+
+My silence became an answer.
+
+**The second was about reviews.** For low-risk work, the developer now started its own reviewer: a fresh agent that hadn’t seen any of the developer’s reasoning. It got the number of the change and nothing else.
+
+The developer wasn’t allowed to brief it. If the two disagreed about a required fix, the developer couldn’t argue its way through. The work went to a separate reviewer.
+
+You can try the same thinking on your own work. Pick one thing that’s waiting for you right now.
+
+<DecisionTree
+  client:visible
+  title="Does this need you?"
+  subtitle="Think of one thing that’s waiting for you right now."
+  fallbackSummary="If you’re only passing something on, connect the two sides directly. If it needs judgement but is cheap to undo, let the other person decide and write it down. If it’s expensive to undo, it’s yours to decide."
+  startId="passing"
+  nodes={{
+    passing: {
+      kind: "question",
+      prompt: "Does it need your judgement, or are you passing it on?",
+      options: [
+        {
+          label: "I’m passing it on",
+          detail: "Copying context, comments, or answers between two sides",
+          next: "design-away",
+        },
+        {
+          label: "It needs judgement",
+          detail: "Someone has to make a real call",
+          next: "undo",
+        },
+      ],
+    },
+    "design-away": {
+      kind: "result",
+      badge: "Design it away",
+      headline: "Design it away",
+      summary: "Connect the two sides directly, and take yourself out of the middle.",
+    },
+    undo: {
+      kind: "question",
+      prompt: "If it goes wrong, is it cheap to undo?",
+      options: [
+        {
+          label: "Yes, easily",
+          detail: "A small change we can reverse later without pain",
+          next: "let-them",
+        },
+        {
+          label: "No, or I’m not sure",
+          detail: "Data models, auth, architecture, or anything hard to unwind",
+          next: "yours",
+        },
+      ],
+    },
+    "let-them": {
+      kind: "result",
+      badge: "Let them decide",
+      headline: "Let them decide",
+      summary: "They write the choice down. If you say nothing, it stands.",
+    },
+    yours: {
+      kind: "result",
+      badge: "This one is yours",
+      headline: "This one is yours",
+      summary: "They stop and ask you before building on it.",
+    },
+  }}
+/>
+
+## The trade-off
+
+A reviewer started by the developer is less independent than one in its own chat. I accepted that for low-risk changes only. Sign-in, databases and deployment kept a separate reviewer, and the riskiest changes still waited for me. That wait has a price: changes that need me take a couple of hours to merge, and the rest take about half an hour.
+
+<DataComparison
+  client:visible
+  title="What waiting for a human costs"
+  subtitle="Median time from opening a change to merging it, comparing changes that need Roger to merge against those that don’t."
+  fallbackSummary="Across 306 pull requests merged between 23 November and 29 December, changes requiring Roger to merge (148) had a median merge time of 2.3 hours (31% within an hour), while changes not needing him (158) had a median of 0.5 hours (66% within an hour)."
+  tabs={[
+    {
+      id: "merge-time",
+      label: "Median merge time",
+      confidence: "Measured",
+      confidenceTone: "live",
+      caption: "306 changes merged 23 Nov–29 Dec (comparing two kinds of change, not before and after).",
+      bars: [
+        {
+          label: "Needs Roger to merge (Gate)",
+          value: 2.3,
+          displayValue: "2.3 hours",
+          detail: "148 changes · 31% within an hour",
+          series: 2,
+        },
+        {
+          label: "Doesn’t need Roger",
+          value: 0.5,
+          displayValue: "0.5 hours",
+          detail: "158 changes · 66% within an hour",
+          series: 1,
+        },
+      ],
+    },
+  ]}
+/>
+
+## It followed me to work
+
+That other team is the one at my day job. It’s made of people, not agents, and I’m often the one things are waiting for.
+
+With agents it was hard to miss, because I was carrying every message myself. At work it’s quieter. Seeing it helped me find ways to improve it, and in some places to take myself out of the path altogether.
+
+## What I’d pass on
+
+In your first week with a team of agents, write down everything that passes through you. Then sort the list.
+
+<ReefSpotlight
+  kicker="Key learning"
+  headline="Keep the work that needs your judgement. Design away the work that only needs your copy and paste."
+  supporting="It works for a team of agents, and for a team of people."
+/>
+
+<FieldNote tone="tip" title="Agent log · 23 November">
+  “Removes the PO as the go-between for developer and reviewer chats on low-risk PRs.”
+</FieldNote>
+
+*Next: [I ask an agent to review some work, and it turns me down.](/posts/build-my-dance-reviewer-who-refused/)*

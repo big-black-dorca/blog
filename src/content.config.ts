@@ -20,6 +20,11 @@ const posts = defineCollection({
     heroImage: z.string().optional(),
     heroImageAlt: z.string().optional(),
     rssWidgetNotes: z.array(z.string()).optional(),
+    series: z.string().optional(),
+    seriesTitle: z.string().optional(),
+    seriesOrder: z.number().int().positive().optional(),
+    seriesHub: z.boolean().default(false),
+    shoes: z.enum(["dancer", "engineer", "product-owner"]).optional(),
   }),
 });
 

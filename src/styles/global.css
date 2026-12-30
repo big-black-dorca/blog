@@ -1647,6 +1647,222 @@ img {
 }
 
 /* Post prev/next nav & Giscus */
+/* ---------- Series bar, DataComparison, & ShoesGuide (Pelagic Lagoon) ---------- */
+.series-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem 1.25rem;
+  flex-wrap: wrap;
+  max-width: 68ch;
+  margin: 0 0 1.25rem;
+  padding: 0.8rem 1.1rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--rule-belly);
+  background: var(--belly-tint);
+  font: 500 var(--text-xs) / 1.35 var(--mono);
+  letter-spacing: 0.04em;
+}
+.series-bar-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
+  color: var(--on-belly-muted);
+}
+.series-bar-kicker {
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.series-bar-shoes {
+  color: var(--on-belly);
+}
+.series-bar-link {
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.series-bar-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+/* DataComparison widget */
+.dc-panel {
+  border: 1px solid var(--rule-belly);
+  border-radius: 8px;
+  padding: 1.05rem 1.15rem;
+  background: var(--belly-tint);
+}
+.dc-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.85rem;
+  margin-bottom: 1rem;
+}
+.dc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.66rem;
+  border-radius: var(--radius-pill);
+  font: 600 var(--text-xs) / 1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule-belly);
+  background: var(--belly-elev);
+  color: var(--on-belly);
+}
+.dc-badge-live {
+  color: var(--status-live);
+  background: var(--status-live-soft);
+  border-color: var(--status-live);
+}
+.dc-badge-warn {
+  color: var(--status-warn);
+  background: var(--status-warn-soft);
+  border-color: var(--status-warn);
+}
+.dc-caption {
+  font: 400 var(--text-sm) / 1.4 var(--mono);
+  color: var(--on-belly-muted);
+}
+.dc-bars .bar-track {
+  background: var(--belly-elev);
+}
+.dc-stat {
+  display: grid;
+  gap: 0.3rem;
+}
+.dc-stat-value {
+  font: 800 clamp(2.4rem, 6vw, 3.35rem) / 1 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.dc-stat-label {
+  font: 600 var(--text-md) / 1.35 var(--display);
+  color: var(--on-belly);
+}
+.dc-stat-detail {
+  margin: 0.15rem 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--on-belly-muted);
+}
+
+/* ShoesGuide (Series Hub reading tracks) */
+.shoes-summary {
+  margin: 0 0 1.25rem;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--on-belly-muted);
+}
+.shoes-act {
+  margin-top: 1.35rem;
+}
+.shoes-act:first-of-type {
+  margin-top: 0;
+}
+.shoes-act-title {
+  margin: 0 0 0.6rem;
+  font: 600 var(--text-xs) / 1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+.shoes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+.shoes-item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--rule-belly);
+  background: var(--belly-elev);
+  transition: border-color var(--dur-fast) var(--ease-snappy), background var(--dur-fast) var(--ease-snappy), opacity var(--dur-fast) var(--ease-snappy);
+}
+.shoes-item.is-dimmed {
+  opacity: 0.56;
+}
+.shoes-item.is-highlighted {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  opacity: 1;
+}
+.shoes-num {
+  font: 700 var(--text-sm) / 1.45 var(--mono);
+  color: var(--on-belly-muted);
+  font-variant-numeric: tabular-nums;
+}
+.shoes-item.is-highlighted .shoes-num {
+  color: var(--accent);
+}
+.shoes-item-body {
+  min-width: 0;
+}
+.shoes-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 0.85rem;
+  flex-wrap: wrap;
+}
+.shoes-title {
+  font: 700 var(--text-md) / 1.32 var(--display);
+  color: var(--on-belly);
+  text-decoration: none;
+}
+a.shoes-title:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+.shoes-stage {
+  font: 500 var(--text-xs) / 1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.26rem 0.58rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-belly);
+  color: var(--on-belly-muted);
+  background: var(--belly-tint);
+  white-space: nowrap;
+}
+.shoes-stage.is-live {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--belly-elev);
+}
+.shoes-hook {
+  margin: 0.28rem 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--on-belly-muted);
+}
+.shoes-for-you {
+  margin: 0.48rem 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.48;
+  color: var(--on-belly);
+}
+.shoes-for-you strong {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-right: 0.35rem;
+}
+
 .post-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -6,12 +6,15 @@ import GiscusComments from "@/components/GiscusComments.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import {
   formatDateLong,
+  formatShoesLabel,
   getPublishedPosts,
   getRoutablePosts,
+  getSeriesContext,
   postHref,
   postSlug,
   tagSlug,
   type BlogPost,
+  type SeriesContext,
 } from "@/utils/posts";
 
 export async function getStaticPaths() {
@@ -22,12 +25,14 @@ export async function getStaticPaths() {
   return routable.map((post) => {
     const idx = publishedIndex.get(post.id);
     const isPublished = idx !== undefined;
+    const seriesCtx = getSeriesContext(post, routable);
     return {
       params: { slug: postSlug(post) },
       props: {
         post,
         newerPost: isPublished && idx > 0 ? published[idx - 1] : null,
         olderPost: isPublished && idx < published.length - 1 ? published[idx + 1] : null,
+        seriesCtx,
       },
     };
   });
@@ -37,12 +42,16 @@ interface Props {
   post: BlogPost;
   newerPost: BlogPost | null;
   olderPost: BlogPost | null;
+  seriesCtx: SeriesContext | null;
 }
 
-const { post, newerPost, olderPost } = Astro.props;
+const { post, newerPost, olderPost, seriesCtx } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const hasToc = tocHeadings.length >= 2;
+const isSeriesEpisode = Boolean(seriesCtx && typeof post.data.seriesOrder === "number");
+const isSeriesHub = Boolean(seriesCtx && post.data.seriesHub);
+const firstEpisode = isSeriesHub ? (seriesCtx?.episodes[0] ?? null) : null;
 ---
 
 <BaseLayout
@@ -86,6 +95,29 @@ const hasToc = tocHeadings.length >= 2;
 
   <div class={hasToc ? "post-shell has-toc" : "post-shell"}>
     <div class="post-main">
+      {
+        isSeriesEpisode && seriesCtx && (
+          <aside class="series-bar" aria-label="Series information">
+            <div class="series-bar-meta">
+              <span class="series-bar-kicker">{seriesCtx.seriesTitle}</span>
+              <span aria-hidden="true">·</span>
+              <span>Episode {post.data.seriesOrder}</span>
+              {post.data.shoes && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span class="series-bar-shoes">{formatShoesLabel(post.data.shoes)}</span>
+                </>
+              )}
+            </div>
+            {seriesCtx.hub && (
+              <a class="series-bar-link" href={postHref(seriesCtx.hub)}>
+                All episodes →
+              </a>
+            )}
+          </aside>
+        )
+      }
+
       <AuthorshipColophon authorship={post.data.authorship} note={post.data.authorshipNote} />
 
       {hasToc && <TableOfContents headings={tocHeadings} variant="mobile" />}
@@ -95,25 +127,70 @@ const hasToc = tocHeadings.length >= 2;
       </article>
 
       {
-        (olderPost || newerPost) && (
-          <nav class="post-nav" aria-label="Adjacent posts">
+        isSeriesEpisode && seriesCtx ? (
+          <nav class="post-nav" aria-label="Series episodes">
             <div>
-              {olderPost && (
-                <a href={postHref(olderPost)}>
-                  <span class="nav-dir">← Older post</span>
-                  {olderPost.data.title}
+              {seriesCtx.prevEpisode ? (
+                <a href={postHref(seriesCtx.prevEpisode)}>
+                  <span class="nav-dir">← Episode {seriesCtx.prevEpisode.data.seriesOrder}</span>
+                  {seriesCtx.prevEpisode.data.title}
                 </a>
+              ) : (
+                seriesCtx.hub && (
+                  <a href={postHref(seriesCtx.hub)}>
+                    <span class="nav-dir">← Series guide</span>
+                    {seriesCtx.hub.data.title}
+                  </a>
+                )
               )}
             </div>
             <div class="next">
-              {newerPost && (
-                <a href={postHref(newerPost)}>
-                  <span class="nav-dir">Newer post →</span>
-                  {newerPost.data.title}
+              {seriesCtx.nextEpisode ? (
+                <a href={postHref(seriesCtx.nextEpisode)}>
+                  <span class="nav-dir">Episode {seriesCtx.nextEpisode.data.seriesOrder} →</span>
+                  {seriesCtx.nextEpisode.data.title}
                 </a>
+              ) : (
+                seriesCtx.hub && (
+                  <a href={postHref(seriesCtx.hub)}>
+                    <span class="nav-dir">Series guide →</span>
+                    All episodes
+                  </a>
+                )
               )}
             </div>
           </nav>
+        ) : isSeriesHub && firstEpisode ? (
+          <nav class="post-nav" aria-label="Series start">
+            <div />
+            <div class="next">
+              <a href={postHref(firstEpisode)}>
+                <span class="nav-dir">Start Episode 1 →</span>
+                {firstEpisode.data.title}
+              </a>
+            </div>
+          </nav>
+        ) : (
+          (olderPost || newerPost) && (
+            <nav class="post-nav" aria-label="Adjacent posts">
+              <div>
+                {olderPost && (
+                  <a href={postHref(olderPost)}>
+                    <span class="nav-dir">← Older post</span>
+                    {olderPost.data.title}
+                  </a>
+                )}
+              </div>
+              <div class="next">
+                {newerPost && (
+                  <a href={postHref(newerPost)}>
+                    <span class="nav-dir">Newer post →</span>
+                    {newerPost.data.title}
+                  </a>
+                )}
+              </div>
+            </nav>
+          )
         )
       }
 
