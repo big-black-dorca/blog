@@ -1807,9 +1807,498 @@ footer {
   }
 }
 
+/* ---------- Floating Reading Progress Circle ("Surfacing Orca") ---------- */
+.orca-progress-wrap {
+  --orca-opacity: 0.3;
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right, 0px) + 14px);
+  bottom: max(22px, env(safe-area-inset-bottom, 0px) + 14px);
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px) scale(0.94);
+  transition: opacity var(--dur-med) var(--ease-out-expo), transform var(--dur-med) var(--ease-out-expo);
+}
+.orca-progress-wrap.is-visible {
+  opacity: var(--orca-opacity);
+  transform: translateY(0) scale(1);
+}
+.orca-progress-wrap.is-visible:has(.orca-progress-btn:focus-visible) {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .orca-progress-wrap.is-visible:has(.orca-progress-btn:hover) {
+    opacity: 1;
+  }
+}
+.orca-progress-wrap.is-visible .orca-progress-btn {
+  pointer-events: auto;
+}
+
+.orca-progress-pill {
+  position: absolute;
+  right: calc(100% + 10px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-belly);
+  background: var(--belly-elev);
+  color: var(--on-belly);
+  font: 500 var(--text-xs) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(6px) scale(0.96);
+  transition: opacity var(--dur-fast) var(--ease-snappy), transform var(--dur-fast) var(--ease-out-expo), border-color var(--dur-fast) var(--ease-snappy);
+}
+.orca-progress-pct {
+  color: var(--accent);
+  font-weight: 600;
+}
+.orca-progress-sep {
+  color: var(--rule-belly);
+}
+.orca-progress-verb {
+  color: var(--on-belly-muted);
+}
+.orca-progress-wrap.is-complete .orca-progress-pct {
+  color: var(--accent-2);
+}
+.orca-progress-wrap:has(.orca-progress-btn:focus-visible) .orca-progress-pill {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  border-color: var(--accent);
+}
+.orca-progress-wrap.is-complete:has(.orca-progress-btn:focus-visible) .orca-progress-pill {
+  border-color: var(--accent-2-fill);
+}
+@media (hover: hover) and (pointer: fine) {
+  .orca-progress-wrap:has(.orca-progress-btn:hover) .orca-progress-pill {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    border-color: var(--accent);
+  }
+  .orca-progress-wrap.is-complete:has(.orca-progress-btn:hover) .orca-progress-pill {
+    border-color: var(--accent-2-fill);
+  }
+}
+
+.orca-progress-btn {
+  --orca-tilt: 0deg;
+  position: relative;
+  isolation: isolate;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--on-belly);
+  line-height: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-tactile);
+}
+.orca-progress-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+.orca-progress-btn:active {
+  transform: scale(var(--press-scale));
+}
+.orca-progress-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  border-radius: 50%;
+}
+
+/* Outer circular progress SVG */
+.orca-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.orca-ring-bg {
+  fill: var(--belly);
+  transition: fill var(--dur-med) var(--ease-wave);
+}
+.orca-ring-ripple {
+  fill: none;
+  stroke: var(--accent-2-fill);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+.orca-progress-btn.is-celebrating .orca-ring-ripple {
+  animation: orca-complete-ripple 820ms var(--ease-out-expo) forwards;
+}
+.orca-ring-track {
+  fill: none;
+  stroke: var(--rule-belly);
+  stroke-width: 2.5;
+  transition: stroke var(--dur-med) var(--ease-wave);
+}
+.orca-ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke var(--dur-med) var(--ease-wave);
+}
+.orca-progress-wrap.is-complete .orca-ring-fill {
+  stroke: var(--accent-2-fill);
+}
+
+/* Inner circular medallion with rising Pelagic Lagoon tide behind the BBD Orca cutouts */
+.orca-medallion {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--belly-elev);
+  border: 1px solid var(--rule-belly);
+  overflow: hidden;
+  line-height: 0;
+  transition: background var(--dur-med) var(--ease-wave), border-color var(--dur-fast) var(--ease-snappy);
+}
+.orca-progress-btn:focus-visible .orca-medallion {
+  border-color: var(--accent);
+}
+.orca-progress-wrap.is-complete .orca-progress-btn:focus-visible .orca-medallion {
+  border-color: var(--accent-2-fill);
+}
+@media (hover: hover) and (pointer: fine) {
+  .orca-progress-btn:hover .orca-medallion {
+    border-color: var(--accent);
+  }
+  .orca-progress-wrap.is-complete .orca-progress-btn:hover .orca-medallion {
+    border-color: var(--accent-2-fill);
+  }
+}
+
+.orca-tide {
+  --tide-y: 100%;
+  position: absolute;
+  inset: 0;
+  transform: translateY(var(--tide-y));
+  transition: transform 120ms linear;
+  pointer-events: none;
+}
+.orca-tide-wave {
+  position: absolute;
+  left: 0;
+  top: -8px;
+  width: 200%;
+  height: 11px;
+  display: block;
+  fill: rgba(18, 120, 125, 0.16);
+  animation: orca-tide-drift 4.8s linear infinite;
+}
+.orca-tide-fill {
+  position: absolute;
+  inset: 2px 0 -20% 0;
+  background: rgba(18, 120, 125, 0.16);
+}
+:root[data-theme="dark"] .orca-tide-wave {
+  fill: rgba(72, 189, 188, 0.2);
+}
+:root[data-theme="dark"] .orca-tide-fill {
+  background: rgba(72, 189, 188, 0.2);
+}
+.orca-progress-wrap.is-complete .orca-tide-wave {
+  fill: rgba(201, 133, 30, 0.2);
+}
+.orca-progress-wrap.is-complete .orca-tide-fill {
+  background: rgba(201, 133, 30, 0.2);
+}
+:root[data-theme="dark"] .orca-progress-wrap.is-complete .orca-tide-wave {
+  fill: rgba(232, 176, 75, 0.22);
+}
+:root[data-theme="dark"] .orca-progress-wrap.is-complete .orca-tide-fill {
+  background: rgba(232, 176, 75, 0.22);
+}
+
+@keyframes orca-tide-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* The BBD Orca emblem inside the medallion */
+.orca-emblem {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  display: block;
+  transform: rotate(var(--orca-tilt));
+  transition: transform var(--dur-med) var(--ease-out-expo), opacity var(--dur-fast) var(--ease-snappy);
+}
+.orca-progress-mark {
+  width: 34px;
+  height: 34px;
+  display: block;
+  color: var(--on-belly);
+  transition: color var(--dur-fast) var(--ease-snappy);
+}
+
+/* Centered ↑ arrow that cleanly swaps in on hover/focus */
+.orca-center-arrow {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateY(5px) scale(0.85);
+  transition: opacity var(--dur-fast) var(--ease-snappy), transform var(--dur-fast) var(--ease-out-expo), color var(--dur-med) var(--ease-wave);
+}
+.orca-progress-wrap.is-complete .orca-center-arrow {
+  color: var(--accent-2-fill);
+}
+.orca-progress-btn:focus-visible .orca-emblem {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.88);
+}
+.orca-progress-btn:focus-visible .orca-center-arrow {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .orca-progress-btn:hover .orca-emblem {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.88);
+  }
+  .orca-progress-btn:hover .orca-center-arrow {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Playful click breach jump + 3 Pelagic Lagoon water droplets */
+.orca-splash {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 56px;
+  height: 22px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  overflow: visible;
+}
+.orca-drop {
+  fill: var(--accent);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.orca-drop-2 {
+  fill: var(--accent-2-fill);
+}
+.orca-progress-btn.is-breaching .orca-emblem {
+  animation: orca-breach-jump 480ms var(--ease-out-expo);
+}
+.orca-progress-btn.is-breaching .orca-drop-1 {
+  animation: orca-drop-left 480ms var(--ease-out-expo) forwards;
+}
+.orca-progress-btn.is-breaching .orca-drop-2 {
+  animation: orca-drop-center 480ms var(--ease-out-expo) forwards;
+}
+.orca-progress-btn.is-breaching .orca-drop-3 {
+  animation: orca-drop-right 480ms var(--ease-out-expo) forwards;
+}
+
+/* Happy Orca celebration when reaching the end of the post (99-100%) */
+.orca-progress-btn.is-celebrating .orca-emblem {
+  animation: orca-happy-wiggle 820ms var(--ease-wave);
+}
+.orca-progress-btn.is-celebrating .orca-drop-1 {
+  fill: var(--accent-2-fill);
+  animation: orca-bubble-left 860ms var(--ease-out-expo) 40ms forwards;
+}
+.orca-progress-btn.is-celebrating .orca-drop-2 {
+  fill: var(--accent);
+  animation: orca-bubble-center 900ms var(--ease-out-expo) forwards;
+}
+.orca-progress-btn.is-celebrating .orca-drop-3 {
+  fill: var(--accent-2-fill);
+  animation: orca-bubble-right 860ms var(--ease-out-expo) 90ms forwards;
+}
+
+@keyframes orca-complete-ripple {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.26);
+  }
+}
+@keyframes orca-happy-wiggle {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  18% {
+    transform: translateY(1px) rotate(8deg) scale(0.97);
+  }
+  42% {
+    transform: translateY(-2.5px) rotate(-14deg) scale(1.06);
+  }
+  64% {
+    transform: translateY(-1px) rotate(7deg) scale(1.03);
+  }
+  82% {
+    transform: translateY(-1.5px) rotate(-5deg) scale(1.01);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+@keyframes orca-bubble-left {
+  0% {
+    opacity: 0;
+    transform: translate(3px, 5px) scale(0.4);
+  }
+  28% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-6px, -13px) scale(0.85);
+  }
+}
+@keyframes orca-bubble-center {
+  0% {
+    opacity: 0;
+    transform: translate(0, 5px) scale(0.45);
+  }
+  28% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -16px) scale(0.95);
+  }
+}
+@keyframes orca-bubble-right {
+  0% {
+    opacity: 0;
+    transform: translate(-3px, 5px) scale(0.4);
+  }
+  28% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -12px) scale(0.8);
+  }
+}
+
+@keyframes orca-breach-jump {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  38% {
+    transform: translateY(-2.5px) rotate(-14deg) scale(1.04);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+@keyframes orca-drop-left {
+  0% {
+    opacity: 0;
+    transform: translate(4px, 6px) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-9px, -11px) scale(0.9);
+  }
+}
+@keyframes orca-drop-center {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -15px) scale(1);
+  }
+}
+@keyframes orca-drop-right {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, 6px) scale(0.5);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(9px, -11px) scale(0.9);
+  }
+}
+
+@media (hover: none), (max-width: 44rem) {
+  .orca-progress-pill {
+    display: none;
+  }
+  .orca-progress-btn {
+    width: 50px;
+    height: 50px;
+  }
+  .orca-medallion {
+    width: 40px;
+    height: 40px;
+  }
+  .orca-emblem,
+  .orca-progress-mark {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media print {
+  .orca-progress-wrap {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
   html {
     scroll-behavior: auto;

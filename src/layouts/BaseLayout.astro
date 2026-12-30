@@ -1,5 +1,6 @@
 ---
 import OrcaMark from "@/components/OrcaMark.astro";
+import ScrollProgressOrca from "@/components/ScrollProgressOrca.astro";
 import Waves from "@/components/Waves.astro";
 import { SITE } from "@/site.config";
 import "@/styles/global.css";
@@ -169,6 +170,8 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.url).toString() : undefined;
         </footer>
       </div>
     </div>
+
+    <ScrollProgressOrca />
 
     <div class="belly-peek" id="belly-peek" aria-hidden="true">
       <svg class="belly-peek-wave" viewBox="0 0 1200 32" preserveAspectRatio="none">

@@ -1,0 +1,216 @@
+---
+import OrcaMark from "@/components/OrcaMark.astro";
+---
+
+<div class="orca-progress-wrap" data-orca-progress-wrap aria-hidden="true">
+  <span class="orca-progress-pill" aria-hidden="true">
+    <span class="orca-progress-pct" data-orca-progress-pct>0%</span>
+    <span class="orca-progress-sep" aria-hidden="true">·</span>
+    <span class="orca-progress-verb" data-orca-progress-verb>Surface ↑</span>
+  </span>
+
+  <button
+    type="button"
+    class="orca-progress-btn"
+    data-orca-progress-btn
+    aria-label="Back to top"
+    tabindex="-1"
+  >
+    <!-- Breach splash & 100% happy bubbles -->
+    <svg class="orca-splash" viewBox="0 0 64 24" aria-hidden="true">
+      <circle class="orca-drop orca-drop-1" cx="22" cy="18" r="2.2" />
+      <circle class="orca-drop orca-drop-2" cx="32" cy="16" r="2.6" />
+      <circle class="orca-drop orca-drop-3" cx="42" cy="18" r="2.1" />
+    </svg>
+
+    <!-- Outer circular reading progress ring -->
+    <svg class="orca-ring" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="orca-ring-ripple" cx="32" cy="32" r="29" />
+      <circle class="orca-ring-bg" cx="32" cy="32" r="29" />
+      <circle class="orca-ring-track" cx="32" cy="32" r="29" />
+      <circle
+        class="orca-ring-fill"
+        data-orca-ring-fill
+        cx="32"
+        cy="32"
+        r="29"
+        stroke-dasharray="182.21"
+        stroke-dashoffset="182.21"
+      />
+    </svg>
+
+    <!-- Inner medallion: rising Pelagic Lagoon tide behind the BBD Orca cutouts -->
+    <span class="orca-medallion" aria-hidden="true">
+      <span class="orca-tide" data-orca-tide>
+        <svg class="orca-tide-wave" viewBox="0 0 120 24" preserveAspectRatio="none">
+          <path d="M0 10 Q15 2 30 10 T60 10 T90 10 T120 10 L120 24 L0 24 Z" />
+        </svg>
+        <span class="orca-tide-fill"></span>
+      </span>
+
+      <span class="orca-emblem">
+        <OrcaMark class="orca-progress-mark" />
+      </span>
+
+      <!-- Centered ↑ arrow that cross-fades cleanly on hover/focus -->
+      <span class="orca-center-arrow">
+        <svg viewBox="0 0 20 20" width="20" height="20">
+          <path
+            d="M10 15.5V4.5M10 4.5L5.25 9.25M10 4.5L14.75 9.25"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
+    </span>
+  </button>
+</div>
+
+<script is:inline>
+  (function () {
+    var wrap = document.querySelector("[data-orca-progress-wrap]");
+    var btn = document.querySelector("[data-orca-progress-btn]");
+    var ring = document.querySelector("[data-orca-ring-fill]");
+    var tide = document.querySelector("[data-orca-tide]");
+    var pctEl = document.querySelector("[data-orca-progress-pct]");
+    var verbEl = document.querySelector("[data-orca-progress-verb]");
+    if (!wrap || !btn || !ring) return;
+
+    var CIRCUMFERENCE = 2 * Math.PI * 29; // 182.212...
+    ring.style.strokeDasharray = CIRCUMFERENCE.toFixed(2);
+    ring.style.strokeDashoffset = CIRCUMFERENCE.toFixed(2);
+
+    var article = document.querySelector(".post-body");
+    var reduceMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    var lastScrollY = window.scrollY;
+    var ticking = false;
+    var visible = false;
+    var wasComplete = false;
+    var breachTimer = null;
+    var celebrateTimer = null;
+    var settleTimer = null;
+
+    function computeProgress() {
+      var doc = document.documentElement;
+      var maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+      if (maxScroll < 140) return { ratio: 0, scrollable: false };
+
+      if (article) {
+        var aRect = article.getBoundingClientRect();
+        var start = aRect.top + window.scrollY - 80;
+        var total = Math.max(1, article.offsetHeight - window.innerHeight * 0.55);
+        var ratio = Math.min(1, Math.max(0, (window.scrollY - start) / total));
+        return { ratio: ratio, scrollable: true };
+      }
+
+      return {
+        ratio: Math.min(1, Math.max(0, window.scrollY / maxScroll)),
+        scrollable: true,
+      };
+    }
+
+    function update() {
+      ticking = false;
+      var y = window.scrollY;
+      var dy = y - lastScrollY;
+      lastScrollY = y;
+
+      var state = computeProgress();
+      var shouldShow = state.scrollable && y > 180;
+
+      if (shouldShow !== visible) {
+        visible = shouldShow;
+        wrap.classList.toggle("is-visible", visible);
+        wrap.setAttribute("aria-hidden", visible ? "false" : "true");
+        if (visible) {
+          btn.removeAttribute("tabindex");
+        } else {
+          btn.setAttribute("tabindex", "-1");
+          if (document.activeElement === btn) btn.blur();
+        }
+      }
+
+      var ratio = state.ratio;
+      var pct = Math.round(ratio * 100);
+      var offset = CIRCUMFERENCE * (1 - ratio);
+      ring.style.strokeDashoffset = offset.toFixed(2);
+
+      // Scale resting opacity smoothly from 30% at start to 100% at bottom
+      var restOpacity = 0.3 + ratio * 0.7;
+      wrap.style.setProperty("--orca-opacity", restOpacity.toFixed(3));
+
+      // Rising Pelagic Lagoon tide behind the BBD Orca cutouts
+      if (tide) {
+        var tideOffset = 100 - ratio * 94;
+        tide.style.setProperty("--tide-y", tideOffset.toFixed(1) + "%");
+      }
+
+      // Subtle living swimming pitch tied to scroll direction, settling level on pause
+      if (!reduceMotion) {
+        var tilt = Math.max(-7, Math.min(7, dy * 0.22));
+        btn.style.setProperty("--orca-tilt", tilt.toFixed(2) + "deg");
+        if (settleTimer) clearTimeout(settleTimer);
+        settleTimer = setTimeout(function () {
+          btn.style.setProperty("--orca-tilt", "0deg");
+        }, 160);
+      }
+
+      var isComplete = pct >= 99;
+      wrap.classList.toggle("is-complete", isComplete);
+
+      if (isComplete && !wasComplete) {
+        wasComplete = true;
+        if (!reduceMotion && visible) {
+          btn.classList.remove("is-celebrating");
+          void btn.offsetWidth;
+          btn.classList.add("is-celebrating");
+          if (celebrateTimer) clearTimeout(celebrateTimer);
+          celebrateTimer = setTimeout(function () {
+            btn.classList.remove("is-celebrating");
+          }, 960);
+        }
+      } else if (pct < 90) {
+        wasComplete = false;
+      }
+
+      if (pctEl) pctEl.textContent = pct + "%";
+      if (verbEl) verbEl.textContent = isComplete ? "Breach ↑" : "Surface ↑";
+      btn.setAttribute("aria-label", "Back to top (" + pct + "% read)");
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }
+
+    btn.addEventListener("click", function () {
+      btn.blur();
+
+      if (!reduceMotion) {
+        btn.classList.remove("is-breaching");
+        void btn.offsetWidth;
+        btn.classList.add("is-breaching");
+        if (breachTimer) clearTimeout(breachTimer);
+        breachTimer = setTimeout(function () {
+          btn.classList.remove("is-breaching");
+        }, 520);
+      }
+
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    });
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
+  })();
+</script>
