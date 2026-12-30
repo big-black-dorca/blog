@@ -30,10 +30,8 @@ npm run preview  # Preview the static production build locally
 
 ## Deployment (Cloudflare Workers Static Assets)
 
-Deploys run via [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml):
-- Pushes to `main` deploy production via `wrangler deploy`.
-- Pull requests upload isolated preview versions via `wrangler versions upload --preview-alias pr-<number>`.
+Deploys run via [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) on pushes to `main` (and manual `workflow_dispatch`) using the `production` GitHub Environment (`wrangler deploy`).
 
-Required GitHub repository secrets (never commit IDs or tokens into `wrangler.jsonc` or workflows):
+Required secrets in the `production` GitHub Environment (never commit IDs or tokens into `wrangler.jsonc` or workflows):
 - `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit permission)
 - `CLOUDFLARE_ACCOUNT_ID`
