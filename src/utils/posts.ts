@@ -47,3 +47,66 @@ export async function getRoutablePosts(): Promise<BlogPost[]> {
   );
   return all.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
+
+export type ShoesRole = NonNullable<BlogPost["data"]["shoes"]>;
+
+export function formatShoesLabel(shoes: ShoesRole): string {
+  switch (shoes) {
+    case "dancer":
+      return "In the dancer’s shoes";
+    case "engineer":
+      return "In the engineer’s shoes";
+    case "product-owner":
+      return "In the product owner’s shoes";
+  }
+}
+
+export interface SeriesContext {
+  seriesId: string;
+  seriesTitle: string;
+  hub: BlogPost | null;
+  episodes: BlogPost[];
+  prevEpisode: BlogPost | null;
+  nextEpisode: BlogPost | null;
+}
+
+export function getSeriesContext(post: BlogPost, pool: BlogPost[]): SeriesContext | null {
+  const seriesId = post.data.series;
+  if (!seriesId) return null;
+
+  const members = pool.filter((p) => p.data.series === seriesId);
+  const hub = members.find((p) => p.data.seriesHub) ?? null;
+  const episodes = members
+    .filter((p) => typeof p.data.seriesOrder === "number")
+    .sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0));
+
+  const seriesTitle =
+    post.data.seriesTitle ?? hub?.data.seriesTitle ?? episodes[0]?.data.seriesTitle ?? seriesId;
+
+  const idx = episodes.findIndex((p) => p.id === post.id);
+  const prevEpisode = idx > 0 ? episodes[idx - 1] : null;
+  const nextEpisode = idx >= 0 && idx < episodes.length - 1 ? episodes[idx + 1] : null;
+
+  return {
+    seriesId,
+    seriesTitle,
+    hub,
+    episodes,
+    prevEpisode,
+    nextEpisode,
+  };
+}
+
+export function sortPostsForTag(posts: BlogPost[]): BlogPost[] {
+  const hasSeriesMembers = posts.some(
+    (p) => p.data.seriesHub || typeof p.data.seriesOrder === "number"
+  );
+  if (!hasSeriesMembers) return posts;
+
+  return [...posts].sort((a, b) => {
+    const rankA = a.data.seriesHub ? 0 : (a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER);
+    const rankB = b.data.seriesHub ? 0 : (b.data.seriesOrder ?? Number.MAX_SAFE_INTEGER);
+    if (rankA !== rankB) return rankA - rankB;
+    return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+  });
+}

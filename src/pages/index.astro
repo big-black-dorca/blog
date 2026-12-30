@@ -89,6 +89,10 @@ const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
               )}
             </div>
             <div class="post-row-aside">
+              {post.data.seriesHub && <span class="status live">Series guide</span>}
+              {typeof post.data.seriesOrder === "number" && (
+                <span class="status">Ep {post.data.seriesOrder}</span>
+              )}
               {post.data.draft && <span class="status warn">Draft</span>}
               <time class="status" datetime={post.data.pubDate.toISOString()}>
                 {formatDate(post.data.pubDate)}
