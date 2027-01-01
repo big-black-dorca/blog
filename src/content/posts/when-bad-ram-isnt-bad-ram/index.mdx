@@ -1,0 +1,117 @@
+---
+title: "When \"Bad RAM\" Isn't Bad RAM: Tracking Down a Failing Ryzen 9 5950X Core"
+description: "Ten abrupt restarts in six weeks, single-bit memory flips, and a failed Windows Memory Diagnostic all screamed bad RAM—until one repeating APIC ID in Event Viewer flipped the diagnosis."
+pubDate: 2027-01-01
+tags: ["hardware", "debugging", "windows", "ryzen"]
+authorship: "co-authored"
+authorshipNote: "Roger conducted the six-week hardware investigation, WinDbg analysis, BIOS tuning, and stress-test validation; AI assisted with structuring the prose and building the interactive forensics timeline."
+draft: false
+rssWidgetNotes:
+  - "18 Events, 3 Hardware Regimes, 1 Failing Core (interactive 6-week forensics timeline with phase/category filters, inter-crash quiet-gap markers, APIC ID 9 trace mode, and an inline 32-bit PFN bit-flip inspector)."
+---
+
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import { CrashTimeline } from "./CrashTimeline";
+
+Over six weeks, my desktop abruptly restarted ten times—a mix of blue screens and instant black-screen resets. Almost every clue pointed straight at bad RAM, until one repeating number in Event Viewer flipped the diagnosis.
+
+<FieldNote tone="note" title="Test Rig Baseline">
+  <strong>CPU:</strong> AMD Ryzen 9 5950X (16C/32T, early <code>B0</code> stepping, Nov 2020) · <strong>Board:</strong> MSI MEG X570 UNIFY (BIOS <code>A.H0</code>) · <strong>RAM:</strong> 2 × 32 GB G.Skill <code>F4-3600C18-32GTZN</code> (SK Hynix ICs, slots A2/B2) · <strong>GPU:</strong> NVIDIA RTX 3080.
+</FieldNote>
+
+## Chasing the Wrong Suspects
+
+Early crashes looked like driver bugs: a `0x139` Filter Manager fault (`FLTMGR!DoReleaseContext`, with all 14 active filters verified Microsoft-only), a `0x13A` kernel nonpaged-pool heap corruption (`IoSB`), and a `0x1A` crash whose minidump pointed at `nvlddmkm.sys`.
+
+<FieldNote tone="tip" title="Enable full kernel dumps early">
+  Minidumps hide hardware patterns. Switching <code>CrashDumpEnabled</code> from <code>3</code> (minidump) to <code>2</code> (kernel memory dump) unlocked the trap frames—even though a secondary <code>nvlddmkm → HalpApic1WriteIcr</code> fault during bugcheck capture still truncated three crashes back down to minidumps.
+</FieldNote>
+
+Full kernel dumps revealed the real pattern: **single-bit flips in Page Table Entries**. Across three unrelated processes (`Code.exe`, `msedge.exe`, `svchost.exe`), WinDbg showed Page Frame Numbers with a single high bit flipped—bit 28 (`+0x10000000`), bit 30 (`+0x40000000`), and bit 31 (`+0x80000000`, explicitly flagged `MEMORY_CORRUPTION_ONE_BIT`).
+
+I dropped my RAM to stock **2667 MT/s (1.20 V)** and set PBO to **Auto**. Four days later, the PC crashed twice in four hours—and **Windows Memory Diagnostic (`mdsched.exe`) reported a hardware error** and hung at 10% for twelve hours. A dying DIMM looked certain.
+
+## The Smoking Gun: `Processor APIC ID: 9`
+
+Then a silent 3:20 AM reset logged a fatal **WHEA-Logger Event 18**—matching a silent reset three weeks earlier on the **exact same thread**:
+
+```text
+Log Name:      System (WHEA-Logger · Event ID 18)
+Error Source:  Machine Check Exception
+Error Type:    Cache Hierarchy Error
+Processor APIC ID: 9
+```
+
+<ReefSpotlight
+  kicker="The Turning Point"
+  headline="Bad RAM doesn't target the exact same logical core out of 32 twice with a cache error."
+  supporting="Both fatal WHEA-18 resets—23 days apart, first at 3600 MT/s and again at stock 2667 MT/s—landed on Processor APIC ID 9."
+/>
+
+CPU-Z confirmed contiguous APIC mapping on **CCD 0**: **`APIC ID 9` is Physical Core 4 (Thread 1)**, the **#2 CPPC preferred boost core** (`49.5x`, right behind Core 0 at `49.8x`) on my Nov 2020 **`VMR-B0`** stepping 5950X:
+
+```text
+CPU-Z Report · APIC Topology (Socket 0 → Node 0 → CCD 0)
+  Core 4 (ID 4)
+    ├─ Thread 8  → APIC ID 8
+    └─ Thread 9  → APIC ID 9   ← both WHEA-18 Cache Hierarchy Errors
+```
+
+<figure>
+  <img
+    src="/images/posts/when-bad-ram-isnt-bad-ram/cpu-z-5950x-b0.png"
+    alt="CPU-Z CPU tab showing AMD Ryzen 9 5950X (Vermeer), Stepping 0, Revision VMR-B0, 16 Cores / 32 Threads, and L1/L2/L3 cache layout."
+    width="417"
+    height="419"
+    loading="lazy"
+    style="width: auto; max-width: 100%; height: auto; margin: 0 auto;"
+  />
+  <figcaption style="text-align: center;">
+    CPU-Z confirming early <code>VMR-B0</code> silicon on the Ryzen 9 5950X (16C/32T, 16 × 512 KB L2 cache).
+  </figcaption>
+</figure>
+
+At idle, Windows wakes top preferred cores from deep-sleep C-states straight up to ~4.95 GHz for tiny background tasks. If an aging `B0` core falls a few millivolts short during that voltage swing, its L1/L2 cache drops a bit—triggering instant WHEA 18 resets *and* corrupting memory pages passing through it (even tripping `mdsched`).
+
+## Why This Bug Is Brutal to Diagnose & Verify
+
+Intermittent silicon degradation is uniquely frustrating because every standard troubleshooting instinct works against you:
+
+- **Every layer impersonates another component:** Minidumps blamed drivers (`FLTMGR`, `nvlddmkm.sys`), full dumps looked like bad RAM (`MEMORY_CORRUPTION_ONE_BIT`), `mdsched.exe` hung with a hardware error, one reset left zero trace (`BugcheckCode = 0`, no WHEA), and unrelated USB disk chatter rotated Windows' 20 MB `System` log every ~5–7 days—silently erasing older WHEA-18 entries.
+- **Deceptive quiet streaks poison "wait and see" testing:** The PC routinely ran **4 to 11 days** cleanly between crashes. After dropping RAM to 2667 MT/s on Dec 8, it stayed clean for **4.3 days** before crashing twice in four hours—and later went **7 days** before WHEA-18 #2. A broken fix looks like a working fix for almost a week.
+- **The idle-boost stress-test paradox:** Heavy all-core benchmarks pull clocks down and hold voltage steady, completely bypassing the failure mode. Notice the crash timestamps—**01:16, 03:05, 04:11, 03:20 AM**—overnight light loads waking Core 4 from deep sleep.
+
+## The Fix & Proof
+
+Because a Nov 2020 CPU is past AMD's 3-year warranty, I applied three settings under MSI's `OC → Advanced CPU Configuration` menu:
+
+1. **Curve Optimizer → Per Core → Core 4 → Positive (`+10` to `+15`):** Gives Core 4 extra voltage headroom on single-core boost spikes.
+2. **Global C-state Control → Disabled:** Removes the deepest low-voltage sleep states and steepest idle voltage swings.
+3. **Power Supply Idle Control → Typical Current Idle:** Prevents idle VRM/PSU voltage droop.
+
+Without touching a single RAM stick, the PC immediately passed **6 h 44 m of CoreCycler** (Prime95 SSE Huge FFT, all 16 cores, 67 tests, **0 errors, 0 WHEA**) and **2 h 10 m of TestMem5 `Absolut`** (AWE enabled, 55.3 GB / 84% of 64 GB across 32 threads, **0 errors, 0 WHEA**), and is now **5+ days clean** in daily use.
+
+<FieldNote tone="warn" title="Why '5 days clean' isn't proof by itself">
+  Because earlier unfixed phases had <strong>4.3-day, 7-day, and 11-day</strong> quiet gaps, a few crash-free days alone proves nothing. Compressing weeks of waiting into ~9 hours of targeted <strong>CoreCycler</strong> (per-core boost cycling) plus <strong>TestMem5 + AWE</strong> (full physical RAM coverage)—followed by a 10–14 day idle soak—is what actually retires the hypothesis.
+</FieldNote>
+
+## Interactive Investigation Timeline
+
+Explore all 18 logged events across the three hardware regimes. Filter by **WHEA-18** or toggle **Trace APIC ID 9** to see why dropping RAM speed changed nothing—and click any of the three **Bit Flip** crashes to inspect the exact flipped bit in its 32-bit Page Frame Number.
+
+<CrashTimeline client:visible />
+
+## Takeaways
+
+- **Enable full kernel dumps (`CrashDumpEnabled = 2`)**—minidumps often blame innocent drivers during hardware faults.
+- **Single-bit flips don't always mean bad RAM**—an unstable CPU L1/L2 cache can corrupt PTEs and even trip `mdsched`.
+- **Check `Processor APIC ID` on WHEA Event 18**—a repeating preferred boost core can often be rescued with a positive Curve Optimizer offset and disabling Global C-states.
+- **Don't trust a 4-day quiet streak**—verify with **CoreCycler** + **TestMem5 (AWE enabled)** before replacing parts or flashing BIOS.
+
+<ReefSpotlight
+  kicker="Happy New Year · 2027"
+  headline="Here's to multi-month uptimes, well-fed boost cores, and zero 3:20 AM WHEA-18 surprises."
+  supporting="May your Page Table Entries keep every single bit right where you left it—and may your only hardware resets this year be intentional."
+/>
+

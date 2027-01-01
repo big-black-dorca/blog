@@ -724,6 +724,15 @@ img {
   padding: 0.14em 0.42em;
   border-radius: 4px;
 }
+.post-body :is(h1, h2, h3, h4) > code {
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  padding: 0.08em 0.34em;
+  border-radius: 6px;
+  vertical-align: 0.04em;
+  border: 1px solid var(--rule-belly);
+}
 .post-body hr {
   border: 0;
   border-top: 1px solid var(--rule-belly);
