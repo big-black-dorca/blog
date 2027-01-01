@@ -13,32 +13,30 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 {
   items.length >= 2 &&
     (variant === "sidebar" ? (
-      <aside class="toc-sidebar" aria-label="Table of contents">
-        <div class="toc-sticky">
-          <div class="toc-head">
-            <span class="toc-kicker">
-              <span class="toc-dot" aria-hidden="true" />
-              On this page
-            </span>
-          </div>
-          <nav aria-label="On this page">
-            <ol class="toc-list">
-              {items.map((h) => (
-                <li class={`toc-item toc-depth-${h.depth}`}>
-                  <a class="toc-link" href={`#${h.slug}`} data-toc-link={h.slug}>
-                    {h.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <div class="toc-foot">
-            <a class="toc-top" href="#top">
-              ↑ Back to top
-            </a>
-          </div>
+      <section class="toc-card" aria-label="Table of contents">
+        <div class="toc-head">
+          <span class="toc-kicker">
+            <span class="toc-dot" aria-hidden="true" />
+            On this page
+          </span>
         </div>
-      </aside>
+        <nav aria-label="On this page">
+          <ol class="toc-list">
+            {items.map((h) => (
+              <li class={`toc-item toc-depth-${h.depth}`}>
+                <a class="toc-link" href={`#${h.slug}`} data-toc-link={h.slug}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div class="toc-foot">
+          <a class="toc-top" href="#top">
+            ↑ Back to top
+          </a>
+        </div>
+      </section>
     ) : (
       <details class="toc-mobile">
         <summary class="toc-mobile-summary">

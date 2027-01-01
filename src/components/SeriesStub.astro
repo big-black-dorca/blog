@@ -1,0 +1,206 @@
+---
+import {
+  formatShoesLabel,
+  postHref,
+  type SeriesContext,
+  type ShoesRole,
+} from "@/utils/posts";
+
+interface Props {
+  seriesCtx: SeriesContext;
+  episodeNumber?: number;
+  isHub?: boolean;
+  shoes?: ShoesRole;
+  variant: "sidebar" | "mobile";
+}
+
+const { seriesCtx, episodeNumber, isHub = false, shoes, variant } = Astro.props;
+const firstEpisode = isHub ? (seriesCtx.episodes[0] ?? null) : null;
+const hasPrev = !isHub && Boolean(seriesCtx.prevEpisode);
+const hasNext = !isHub && Boolean(seriesCtx.nextEpisode);
+const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
+---
+
+{
+  variant === "sidebar" ? (
+    <section class="series-card" aria-label="Series navigation">
+      <div class="series-head">
+        <span class="series-kicker">
+          <span class="series-dot" aria-hidden="true" />
+          Series
+        </span>
+        {seriesCtx.hub && !isHub ? (
+          <a class="series-name" href={postHref(seriesCtx.hub)}>
+            {seriesCtx.seriesName}
+          </a>
+        ) : (
+          <p class="series-name">{seriesCtx.seriesName}</p>
+        )}
+        <div class="series-badges">
+          {seriesCtx.seriesSeason && <span class="series-badge">{seriesCtx.seriesSeason}</span>}
+          {typeof episodeNumber === "number" ? (
+            <span class="series-badge series-badge-ep">Episode {episodeNumber}</span>
+          ) : (
+            isHub && <span class="series-badge series-badge-ep">Series guide</span>
+          )}
+        </div>
+        {shoes && <p class="series-shoes">{formatShoesLabel(shoes)}</p>}
+      </div>
+
+      {hasEpisodeNav && (
+        <nav class="series-nav" aria-label="Series episodes">
+          {hasPrev && seriesCtx.prevEpisode && (
+            <a
+              class="series-nav-link series-nav-prev"
+              href={postHref(seriesCtx.prevEpisode)}
+              aria-label={`Previous episode: Episode ${seriesCtx.prevEpisode.data.seriesOrder}, ${seriesCtx.prevEpisode.data.title}`}
+            >
+              <span class="series-nav-rail" aria-hidden="true">
+                <svg class="series-chevron" viewBox="0 0 16 28" fill="none">
+                  <path d="M12 4 L4 14 L12 24" />
+                </svg>
+              </span>
+              <span class="series-nav-body">
+                <span class="series-nav-ep">Ep {seriesCtx.prevEpisode.data.seriesOrder}</span>
+                <span class="series-nav-title">{seriesCtx.prevEpisode.data.title}</span>
+              </span>
+            </a>
+          )}
+          {hasNext && seriesCtx.nextEpisode && (
+            <a
+              class="series-nav-link series-nav-next"
+              href={postHref(seriesCtx.nextEpisode)}
+              aria-label={`Next episode: Episode ${seriesCtx.nextEpisode.data.seriesOrder}, ${seriesCtx.nextEpisode.data.title}`}
+            >
+              <span class="series-nav-body">
+                <span class="series-nav-ep">Ep {seriesCtx.nextEpisode.data.seriesOrder}</span>
+                <span class="series-nav-title">{seriesCtx.nextEpisode.data.title}</span>
+              </span>
+              <span class="series-nav-rail" aria-hidden="true">
+                <svg class="series-chevron" viewBox="0 0 16 28" fill="none">
+                  <path d="M4 4 L12 14 L4 24" />
+                </svg>
+              </span>
+            </a>
+          )}
+          {firstEpisode && (
+            <a
+              class="series-nav-link series-nav-next"
+              href={postHref(firstEpisode)}
+              aria-label={`Start series: Episode ${firstEpisode.data.seriesOrder}, ${firstEpisode.data.title}`}
+            >
+              <span class="series-nav-body">
+                <span class="series-nav-ep">Ep {firstEpisode.data.seriesOrder}</span>
+                <span class="series-nav-title">{firstEpisode.data.title}</span>
+              </span>
+              <span class="series-nav-rail" aria-hidden="true">
+                <svg class="series-chevron" viewBox="0 0 16 28" fill="none">
+                  <path d="M4 4 L12 14 L4 24" />
+                </svg>
+              </span>
+            </a>
+          )}
+        </nav>
+      )}
+
+      {seriesCtx.hub && !isHub && (
+        <div class="series-foot">
+          <a class="series-all" href={postHref(seriesCtx.hub)}>
+            All episodes →
+          </a>
+        </div>
+      )}
+    </section>
+  ) : (
+    <aside class="series-mobile" aria-label="Series navigation">
+      <div class="series-mobile-head">
+        <div class="series-mobile-id">
+          <span class="series-kicker">
+            <span class="series-dot" aria-hidden="true" />
+            {seriesCtx.hub && !isHub ? (
+              <a class="series-mobile-name" href={postHref(seriesCtx.hub)}>
+                {seriesCtx.seriesName}
+              </a>
+            ) : (
+              <span class="series-mobile-name">{seriesCtx.seriesName}</span>
+            )}
+          </span>
+          <div class="series-badges">
+            {seriesCtx.seriesSeason && <span class="series-badge">{seriesCtx.seriesSeason}</span>}
+            {typeof episodeNumber === "number" ? (
+              <span class="series-badge series-badge-ep">Episode {episodeNumber}</span>
+            ) : (
+              isHub && <span class="series-badge series-badge-ep">Series guide</span>
+            )}
+            {shoes && <span class="series-shoes-inline">{formatShoesLabel(shoes)}</span>}
+          </div>
+        </div>
+        {seriesCtx.hub && !isHub && (
+          <a class="series-all" href={postHref(seriesCtx.hub)}>
+            All episodes →
+          </a>
+        )}
+      </div>
+
+      {hasEpisodeNav && (
+        <nav class="series-mobile-nav" aria-label="Series episodes">
+          <div class="series-mobile-slot">
+            {hasPrev && seriesCtx.prevEpisode && (
+              <a
+                class="series-nav-link series-nav-prev"
+                href={postHref(seriesCtx.prevEpisode)}
+                aria-label={`Previous episode: Episode ${seriesCtx.prevEpisode.data.seriesOrder}, ${seriesCtx.prevEpisode.data.title}`}
+              >
+                <span class="series-nav-rail" aria-hidden="true">
+                  <svg class="series-chevron" viewBox="0 0 16 28" fill="none">
+                    <path d="M12 4 L4 14 L12 24" />
+                  </svg>
+                </span>
+                <span class="series-nav-body">
+                  <span class="series-nav-ep">Ep {seriesCtx.prevEpisode.data.seriesOrder}</span>
+                  <span class="series-nav-title">{seriesCtx.prevEpisode.data.title}</span>
+                </span>
+              </a>
+            )}
+          </div>
+          <div class="series-mobile-slot series-mobile-next">
+            {hasNext && seriesCtx.nextEpisode && (
+              <a
+                class="series-nav-link series-nav-next"
+                href={postHref(seriesCtx.nextEpisode)}
+                aria-label={`Next episode: Episode ${seriesCtx.nextEpisode.data.seriesOrder}, ${seriesCtx.nextEpisode.data.title}`}
+              >
+                <span class="series-nav-body">
+                  <span class="series-nav-ep">Ep {seriesCtx.nextEpisode.data.seriesOrder}</span>
+                  <span class="series-nav-title">{seriesCtx.nextEpisode.data.title}</span>
+                </span>
+                <span class="series-nav-rail" aria-hidden="true">
+                  <svg class="series-chevron" viewBox="0 0 16 28" fill="none">
+                    <path d="M4 4 L12 14 L4 24" />
+                  </svg>
+                </span>
+              </a>
+            )}
+            {firstEpisode && (
+              <a
+                class="series-nav-link series-nav-next"
+                href={postHref(firstEpisode)}
+                aria-label={`Start series: Episode ${firstEpisode.data.seriesOrder}, ${firstEpisode.data.title}`}
+              >
+                <span class="series-nav-body">
+                  <span class="series-nav-ep">Ep {firstEpisode.data.seriesOrder}</span>
+                  <span class="series-nav-title">{firstEpisode.data.title}</span>
+                </span>
+                <span class="series-nav-rail" aria-hidden="true">
+                  <svg class="series-chevron" viewBox="0 0 16 28" fill="none">
+                    <path d="M4 4 L12 14 L4 24" />
+                  </svg>
+                </span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
+    </aside>
+  )
+}

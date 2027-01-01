@@ -22,6 +22,7 @@ const posts = defineCollection({
     rssWidgetNotes: z.array(z.string()).optional(),
     series: z.string().optional(),
     seriesTitle: z.string().optional(),
+    seriesSeason: z.union([z.string(), z.number().int().positive()]).optional(),
     seriesOrder: z.number().int().positive().optional(),
     seriesHub: z.boolean().default(false),
     shoes: z.enum(["dancer", "engineer", "product-owner"]).optional(),

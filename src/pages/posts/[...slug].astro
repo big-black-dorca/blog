@@ -3,10 +3,10 @@ import { render } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import AuthorshipColophon from "@/components/AuthorshipColophon.astro";
 import GiscusComments from "@/components/GiscusComments.astro";
+import SeriesStub from "@/components/SeriesStub.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import {
   formatDateLong,
-  formatShoesLabel,
   getPostLastModified,
   getPublishedPosts,
   getRoutablePosts,
@@ -52,7 +52,8 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const hasToc = tocHeadings.length >= 2;
 const isSeriesEpisode = Boolean(seriesCtx && typeof post.data.seriesOrder === "number");
 const isSeriesHub = Boolean(seriesCtx && post.data.seriesHub);
-const firstEpisode = isSeriesHub ? (seriesCtx?.episodes[0] ?? null) : null;
+const hasSeriesStub = Boolean(seriesCtx && (isSeriesEpisode || isSeriesHub));
+const hasSidebar = hasToc || hasSeriesStub;
 const lastModified = getPostLastModified(post);
 ---
 
@@ -66,7 +67,7 @@ const lastModified = getPostLastModified(post);
   ogImageAlt={post.data.heroImageAlt ?? post.data.title}
   publishedTime={post.data.pubDate.toISOString()}
   modifiedTime={lastModified?.toISOString()}
-  wideBelly={hasToc}
+  wideBelly={hasSidebar}
 >
   <header class="hero hero-post" slot="hero">
     <p class="label">
@@ -99,28 +100,17 @@ const lastModified = getPostLastModified(post);
     }
   </header>
 
-  <div class={hasToc ? "post-shell has-toc" : "post-shell"}>
+  <div class={hasSidebar ? "post-shell has-sidebar" : "post-shell"}>
     <div class="post-main">
       {
-        isSeriesEpisode && seriesCtx && (
-          <aside class="series-bar" aria-label="Series information">
-            <div class="series-bar-meta">
-              <span class="series-bar-kicker">{seriesCtx.seriesTitle}</span>
-              <span aria-hidden="true">·</span>
-              <span>Episode {post.data.seriesOrder}</span>
-              {post.data.shoes && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span class="series-bar-shoes">{formatShoesLabel(post.data.shoes)}</span>
-                </>
-              )}
-            </div>
-            {seriesCtx.hub && (
-              <a class="series-bar-link" href={postHref(seriesCtx.hub)}>
-                All episodes →
-              </a>
-            )}
-          </aside>
+        hasSeriesStub && seriesCtx && (
+          <SeriesStub
+            seriesCtx={seriesCtx}
+            episodeNumber={post.data.seriesOrder}
+            isHub={isSeriesHub}
+            shoes={post.data.shoes}
+            variant="mobile"
+          />
         )
       }
 
@@ -133,76 +123,48 @@ const lastModified = getPostLastModified(post);
       </article>
 
       {
-        isSeriesEpisode && seriesCtx ? (
-          <nav class="post-nav" aria-label="Series episodes">
+        (olderPost || newerPost) && (
+          <nav class="post-nav" aria-label="Adjacent posts">
             <div>
-              {seriesCtx.prevEpisode ? (
-                <a href={postHref(seriesCtx.prevEpisode)}>
-                  <span class="nav-dir">← Episode {seriesCtx.prevEpisode.data.seriesOrder}</span>
-                  {seriesCtx.prevEpisode.data.title}
+              {olderPost && (
+                <a href={postHref(olderPost)}>
+                  <span class="nav-dir">← Older post</span>
+                  {olderPost.data.title}
                 </a>
-              ) : (
-                seriesCtx.hub && (
-                  <a href={postHref(seriesCtx.hub)}>
-                    <span class="nav-dir">← Series guide</span>
-                    {seriesCtx.hub.data.title}
-                  </a>
-                )
               )}
             </div>
             <div class="next">
-              {seriesCtx.nextEpisode ? (
-                <a href={postHref(seriesCtx.nextEpisode)}>
-                  <span class="nav-dir">Episode {seriesCtx.nextEpisode.data.seriesOrder} →</span>
-                  {seriesCtx.nextEpisode.data.title}
+              {newerPost && (
+                <a href={postHref(newerPost)}>
+                  <span class="nav-dir">Newer post →</span>
+                  {newerPost.data.title}
                 </a>
-              ) : (
-                seriesCtx.hub && (
-                  <a href={postHref(seriesCtx.hub)}>
-                    <span class="nav-dir">Series guide →</span>
-                    All episodes
-                  </a>
-                )
               )}
             </div>
           </nav>
-        ) : isSeriesHub && firstEpisode ? (
-          <nav class="post-nav" aria-label="Series start">
-            <div />
-            <div class="next">
-              <a href={postHref(firstEpisode)}>
-                <span class="nav-dir">Start Episode 1 →</span>
-                {firstEpisode.data.title}
-              </a>
-            </div>
-          </nav>
-        ) : (
-          (olderPost || newerPost) && (
-            <nav class="post-nav" aria-label="Adjacent posts">
-              <div>
-                {olderPost && (
-                  <a href={postHref(olderPost)}>
-                    <span class="nav-dir">← Older post</span>
-                    {olderPost.data.title}
-                  </a>
-                )}
-              </div>
-              <div class="next">
-                {newerPost && (
-                  <a href={postHref(newerPost)}>
-                    <span class="nav-dir">Newer post →</span>
-                    {newerPost.data.title}
-                  </a>
-                )}
-              </div>
-            </nav>
-          )
         )
       }
 
       <GiscusComments />
     </div>
 
-    {hasToc && <TableOfContents headings={tocHeadings} variant="sidebar" />}
+    {
+      hasSidebar && (
+        <aside class="post-sidebar" aria-label="Post navigation">
+          <div class="post-sidebar-sticky">
+            {hasSeriesStub && seriesCtx && (
+              <SeriesStub
+                seriesCtx={seriesCtx}
+                episodeNumber={post.data.seriesOrder}
+                isHub={isSeriesHub}
+                shoes={post.data.shoes}
+                variant="sidebar"
+              />
+            )}
+            {hasToc && <TableOfContents headings={tocHeadings} variant="sidebar" />}
+          </div>
+        </aside>
+      )
+    }
   </div>
 </BaseLayout>

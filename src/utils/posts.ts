@@ -108,6 +108,8 @@ export function formatShoesLabel(shoes: ShoesRole): string {
 export interface SeriesContext {
   seriesId: string;
   seriesTitle: string;
+  seriesName: string;
+  seriesSeason: string | null;
   hub: BlogPost | null;
   episodes: BlogPost[];
   prevEpisode: BlogPost | null;
@@ -127,6 +129,24 @@ export function getSeriesContext(post: BlogPost, pool: BlogPost[]): SeriesContex
   const seriesTitle =
     post.data.seriesTitle ?? hub?.data.seriesTitle ?? episodes[0]?.data.seriesTitle ?? seriesId;
 
+  const rawSeason =
+    post.data.seriesSeason ?? hub?.data.seriesSeason ?? episodes[0]?.data.seriesSeason;
+  let seriesName = seriesTitle;
+  let seriesSeason: string | null =
+    typeof rawSeason === "number"
+      ? `Season ${rawSeason}`
+      : typeof rawSeason === "string" && rawSeason.trim().length > 0
+        ? rawSeason.trim()
+        : null;
+
+  if (!seriesSeason && seriesTitle.includes("·")) {
+    const [namePart, ...rest] = seriesTitle.split("·").map((s) => s.trim());
+    if (namePart && rest.length > 0) {
+      seriesName = namePart;
+      seriesSeason = rest.join(" · ");
+    }
+  }
+
   const idx = episodes.findIndex((p) => p.id === post.id);
   const prevEpisode = idx > 0 ? episodes[idx - 1] : null;
   const nextEpisode = idx >= 0 && idx < episodes.length - 1 ? episodes[idx + 1] : null;
@@ -134,6 +154,8 @@ export function getSeriesContext(post: BlogPost, pool: BlogPost[]): SeriesContex
   return {
     seriesId,
     seriesTitle,
+    seriesName,
+    seriesSeason,
     hub,
     episodes,
     prevEpisode,
