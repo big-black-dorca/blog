@@ -160,7 +160,16 @@ const ACTS: ActGroup[] = [
 const FALLBACK_SUMMARY =
   "Season 1 has ten episodes: (1) The dance with no sheet music, (2) I hired a team and became its message bus, (3) The reviewer who refused, (4) The warnings were all there, (5) The inbox for an agent that couldn't edit, (6) That's not the Guapea I know, (7) The manager that wasn't allowed to touch anything, (8) The wrong villain, (9) The map I'd wished for, and (10) 300+ merged changes, and the test group hasn't started. Recommended tracks: Dancers (1, 6, 9, 10), Engineers (4, 5, 7, 8), Product owners (2, 3, 8, 10).";
 
-export function ShoesGuide() {
+export interface PublishedDateMeta {
+  label: string;
+  iso: string;
+}
+
+export interface ShoesGuideProps {
+  publishedDates?: Record<string, PublishedDateMeta>;
+}
+
+export function ShoesGuide({ publishedDates }: ShoesGuideProps = {}) {
   const [track, setTrack] = useState<TrackId>("all");
   const activeTrack = TRACKS.find((t) => t.id === track) ?? TRACKS[0];
 
@@ -200,6 +209,7 @@ export function ShoesGuide() {
               const forYouText = track === "all" ? undefined : ep.forYou?.[track];
               const isHighlighted = track !== "all" && Boolean(forYouText);
               const isDimmed = track !== "all" && !forYouText;
+              const pub = ep.href ? publishedDates?.[ep.href] : undefined;
 
               return (
                 <li
@@ -218,11 +228,18 @@ export function ShoesGuide() {
                       ) : (
                         <span class="shoes-title">{ep.title}</span>
                       )}
-                      {ep.href ? (
-                        <span class="shoes-stage is-live">Read now</span>
-                      ) : (
-                        <span class="shoes-stage">Coming soon</span>
-                      )}
+                      <div class="shoes-item-meta">
+                        {pub && (
+                          <time class="shoes-date" datetime={pub.iso}>
+                            {pub.label}
+                          </time>
+                        )}
+                        {ep.href ? (
+                          <span class="shoes-stage is-live">Read now</span>
+                        ) : (
+                          <span class="shoes-stage">Coming soon</span>
+                        )}
+                      </div>
                     </div>
                     <p class="shoes-hook">{ep.hook}</p>
                     {forYouText && (

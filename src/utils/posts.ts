@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 export type BlogPost = CollectionEntry<"posts">;
@@ -34,6 +35,49 @@ export function formatDateLong(date: Date): string {
     day: "numeric",
     timeZone: "UTC",
   });
+}
+
+function utcDayKey(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+const gitLastModifiedCache = new Map<string, Date | null>();
+
+function readGitLastModified(slug: string): Date | null {
+  if (gitLastModifiedCache.has(slug)) {
+    return gitLastModifiedCache.get(slug) ?? null;
+  }
+
+  let result: Date | null = null;
+  try {
+    const out = execFileSync(
+      "git",
+      ["log", "-1", "--format=%cI", "--", `src/content/posts/${slug}`],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
+    ).trim();
+    if (out) {
+      const parsed = new Date(out);
+      if (!Number.isNaN(parsed.valueOf())) {
+        result = parsed;
+      }
+    }
+  } catch {
+    result = null;
+  }
+
+  gitLastModifiedCache.set(slug, result);
+  return result;
+}
+
+export function getPostLastModified(post: BlogPost): Date | null {
+  if (post.data.updatedDate) {
+    return post.data.updatedDate;
+  }
+
+  const gitDate = readGitLastModified(postSlug(post));
+  if (!gitDate) return null;
+
+  return utcDayKey(gitDate) > utcDayKey(post.data.pubDate) ? gitDate : null;
 }
 
 export async function getPublishedPosts(): Promise<BlogPost[]> {
