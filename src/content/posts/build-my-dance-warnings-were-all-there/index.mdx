@@ -9,16 +9,20 @@ seriesOrder: 4
 shoes: "engineer"
 authorship: "co-authored"
 authorshipNote: "Real incident timeline from the learnings ledger and final edits by Roger; prose drafted with AI agents."
+rssWidgetNotes:
+  - "Audit your last ten changes for fake gates (interactive 5-point engineering checklist)"
 ---
 
 import FieldNote from "@/components/FieldNote.astro";
 import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { Checklist } from "@widgets";
 
 <ReefSpotlight
   kicker="1 January 2027"
   headline="Happy New Year from Big Black Dorca."
   supporting="Episode 4 drops on day one of 2027—a short story about an outage nobody noticed. Here’s to shipping real things this year, with better checks than I had on 2 December."
 />
+
 
 The agents told us what might break. They wrote it down. Then it broke.
 
@@ -38,6 +42,41 @@ Thirteen minutes later, I merged it.
 
 When the new code went live, the database still wasn’t ready. Sign-up was most likely down for about a quarter of an hour. I say “most likely” because nobody reported it. We didn’t have any users yet, which does wonders for your support record: sign-up down, zero complaints. We worked it out afterwards from the timestamps.
 
+<ol class="incident-ledger" aria-label="2 December incident timeline">
+  <li class="incident-step">
+    <span class="incident-time">2 Dec · 14:11</span>
+    <div class="incident-detail">
+      <strong>Three written warnings posted</strong>
+      Flagged on GitHub, the Trello task, and a personal to-do; reviewer withholds <code>ready-to-merge</code>.
+    </div>
+    <span class="status warn">Warning</span>
+  </li>
+  <li class="incident-step">
+    <span class="incident-time">2 Dec · 14:24</span>
+    <div class="incident-detail">
+      <strong>Merged and deployed early</strong>
+      Shipped 13 minutes later before the database columns existed—sign-up quietly breaks.
+    </div>
+    <span class="status danger">Sign-up down</span>
+  </li>
+  <li class="incident-step">
+    <span class="incident-time">2 Dec · 14:39</span>
+    <div class="incident-detail">
+      <strong>Database updated 15 minutes later</strong>
+      Sign-up recovers with zero support tickets—only because there were zero users yet.
+    </div>
+    <span class="status warn">15 min gap</span>
+  </li>
+  <li class="incident-step">
+    <span class="incident-time">3 Dec</span>
+    <div class="incident-detail">
+      <strong>Automated migration check added</strong>
+      Machine compares pending code migrations against live databases and shows a red × on mismatch.
+    </div>
+    <span class="status live">Machine gate</span>
+  </li>
+</ol>
+
 <ReefSpotlight
   kicker="Key learning"
   headline="A note is not a gate."
@@ -51,6 +90,41 @@ The fix was small: an automatic check now compares the database changes in the c
 ## What I’d pass on
 
 Search your last ten changes for phrases like “not tested”, “remember to” and “before you merge”, and for each one ask what would actually happen if everybody ignored it. If the answer is “nothing would stop us”, you haven’t found a safeguard—you’ve found a prediction.
+
+<Checklist
+  client:visible
+  title="Audit your last ten changes for fake gates"
+  subtitle="Check each safeguard that actually holds up if someone merges on a busy day."
+  storageKey="ep04-fake-gates"
+  fallbackSummary="Audit your last ten changes: verify every 'Not verified' item has an owner, database or config order is machine-checked, manual prerequisites don't live only in comments, missing steps surface as a visible red check, and passing checks prove real paths ran."
+  items={[
+    {
+      id: "owner",
+      label: "Every “Not verified” line has an explicit owner and timing",
+      detail: "Not just an honest list left behind once the change merges.",
+    },
+    {
+      id: "schema",
+      label: "Database or config order is checked by a machine, not a sentence",
+      detail: "An automated check compares code migrations against the real database state.",
+    },
+    {
+      id: "comments",
+      label: "No “remember to…” or “before you merge” lives only in prose",
+      detail: "If ignoring a comment causes an outage, promote it to a check or script.",
+    },
+    {
+      id: "signal",
+      label: "Missing prerequisites flip a visible red check, not a quiet label",
+      detail: "Much harder to miss on a rushed merge than withholding an optional tag.",
+    },
+    {
+      id: "green",
+      label: "A passing test exercises the real path—not just a stand-in",
+      detail: "Catch broken sign-in or real email paths before users become your monitor.",
+    },
+  ]}
+/>
 
 <FieldNote tone="tip" title="Agent log · 2 December, before the merge">
   “I am not setting <code>ready-to-merge</code> while the PO Action is open.”

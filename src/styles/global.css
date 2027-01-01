@@ -773,6 +773,65 @@ img {
   color: var(--on-belly-muted);
 }
 
+/* Editorial Hairline Incident Timeline (zero-JS, Pelagic Lagoon ledger) */
+.incident-ledger {
+  list-style: none;
+  margin: 1.9rem 0;
+  padding: 0;
+  max-width: 68ch;
+  border-top: 2px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-belly);
+}
+.incident-step {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  gap: 0.45rem 1rem;
+  align-items: baseline;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--rule-belly);
+}
+.incident-step:last-child {
+  border-bottom: 0;
+}
+.incident-time {
+  font: 600 var(--text-xs) / 1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--on-belly-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.incident-detail {
+  min-width: 0;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--on-belly);
+}
+.incident-detail strong {
+  display: block;
+  font: 700 var(--text-md) / 1.32 var(--display);
+  margin-bottom: 0.18rem;
+}
+.incident-step .status {
+  align-self: start;
+  padding: 0.32rem 0.62rem;
+}
+@media (max-width: 44rem) {
+  .incident-step {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.75rem;
+  }
+  .incident-time {
+    grid-column: 1;
+  }
+  .incident-step .status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .incident-detail {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ---------- Two-Tier Callouts: Field Note + Reef Spotlight ---------- */
 .field-note {
   margin: 1.85rem 0;
