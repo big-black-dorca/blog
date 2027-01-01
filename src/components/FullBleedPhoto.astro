@@ -5,16 +5,38 @@ interface Props {
   caption?: string;
   credit?: string;
   loading?: "lazy" | "eager";
+  maxWidth?: string;
 }
 
-const { src, alt, caption, credit, loading = "lazy" } = Astro.props;
+const {
+  src,
+  alt,
+  caption,
+  credit,
+  loading = "lazy",
+  maxWidth,
+} = Astro.props;
 const uid = Math.random().toString(36).slice(2, 8);
 const topGradId = `wl-top-${uid}`;
 const botGradId = `wl-bot-${uid}`;
+const isVector = src.toLowerCase().endsWith(".svg");
+const stageStyle = maxWidth ? `--bleed-img-max: ${maxWidth}` : undefined;
 ---
 
 <figure class="bleed-figure">
-  <div class="bleed-stage">
+  <div class:list={["bleed-stage", { "bleed-stage--vector": isVector }]} style={stageStyle}>
+    {
+      !isVector && (
+        <img
+          class="bleed-ambient"
+          src={src}
+          alt=""
+          aria-hidden="true"
+          loading={loading}
+          decoding="async"
+        />
+      )
+    }
     <svg
       class="bleed-wave bleed-wave-top"
       viewBox="0 0 1200 24"

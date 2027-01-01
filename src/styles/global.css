@@ -953,6 +953,12 @@ img {
   position: relative;
   overflow: hidden;
   line-height: 0;
+  display: flex;
+  justify-content: center;
+  background: var(--belly-tint);
+}
+.bleed-ambient {
+  display: none;
 }
 .bleed-wave {
   position: absolute;
@@ -970,11 +976,34 @@ img {
   bottom: -1px;
 }
 .bleed-media {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
+  max-width: min(100%, var(--bleed-img-max, 72rem));
+  height: auto;
   border-radius: var(--radius-bleed, 0px);
   background: var(--belly-tint);
 }
+.bleed-stage--vector .bleed-media {
+  max-width: none;
+}
+@media (min-width: 1153px) {
+  .bleed-ambient {
+    display: block;
+    position: absolute;
+    inset: -32px;
+    width: calc(100% + 64px);
+    height: calc(100% + 64px);
+    object-fit: cover;
+    filter: blur(36px) saturate(1.06);
+    transform: scale(1.08);
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+  }
+}
+
 .bleed-caption {
   display: flex;
   justify-content: space-between;
