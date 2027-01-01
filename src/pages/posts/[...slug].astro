@@ -7,6 +7,7 @@ import TableOfContents from "@/components/TableOfContents.astro";
 import {
   formatDateLong,
   formatShoesLabel,
+  getPostLastModified,
   getPublishedPosts,
   getRoutablePosts,
   getSeriesContext,
@@ -52,6 +53,7 @@ const hasToc = tocHeadings.length >= 2;
 const isSeriesEpisode = Boolean(seriesCtx && typeof post.data.seriesOrder === "number");
 const isSeriesHub = Boolean(seriesCtx && post.data.seriesHub);
 const firstEpisode = isSeriesHub ? (seriesCtx?.episodes[0] ?? null) : null;
+const lastModified = getPostLastModified(post);
 ---
 
 <BaseLayout
@@ -61,18 +63,21 @@ const firstEpisode = isSeriesHub ? (seriesCtx?.episodes[0] ?? null) : null;
   activeNav="posts"
   ogType="article"
   ogImage={post.data.heroImage}
+  publishedTime={post.data.pubDate.toISOString()}
+  modifiedTime={lastModified?.toISOString()}
   wideBelly={hasToc}
 >
   <header class="hero hero-post" slot="hero">
     <p class="label">
       {post.data.draft && <span class="hero-draft-pill">Draft · Not published</span>}
+      Published{" "}
       <time datetime={post.data.pubDate.toISOString()}>{formatDateLong(post.data.pubDate)}</time>
       {
-        post.data.updatedDate && (
+        lastModified && (
           <>
             {" · Updated "}
-            <time datetime={post.data.updatedDate.toISOString()}>
-              {formatDateLong(post.data.updatedDate)}
+            <time datetime={lastModified.toISOString()}>
+              {formatDateLong(lastModified)}
             </time>
           </>
         )

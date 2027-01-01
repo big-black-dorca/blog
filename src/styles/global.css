@@ -1002,11 +1002,6 @@ img {
   background: var(--accent);
   flex: none;
 }
-.toc-progress {
-  font: 500 var(--text-xs) / 1 var(--mono);
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
 .toc-list {
   list-style: none;
   margin: 0;
@@ -1845,6 +1840,18 @@ a.shoes-title:hover {
   color: var(--accent);
   text-decoration: underline;
   text-decoration-color: var(--accent);
+}
+.shoes-item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.shoes-date {
+  font: 500 var(--text-xs) / 1 var(--mono);
+  color: var(--on-belly-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .shoes-stage {
   font: 500 var(--text-xs) / 1 var(--mono);

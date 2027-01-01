@@ -12,6 +12,8 @@ interface Props {
   activeNav?: "posts" | "tags" | "about" | "";
   ogType?: "website" | "article";
   ogImage?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
   wideBelly?: boolean;
 }
 
@@ -22,6 +24,8 @@ const {
   activeNav = "",
   ogType = "website",
   ogImage,
+  publishedTime,
+  modifiedTime,
   wideBelly = false,
 } = Astro.props;
 
@@ -50,6 +54,12 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.url).toString() : undefined;
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:type" content={ogType} />
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {ogType === "article" && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {ogType === "article" && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

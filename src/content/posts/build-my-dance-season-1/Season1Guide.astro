@@ -1,0 +1,18 @@
+---
+import { formatDate, getRoutablePosts, postHref } from "@/utils/posts";
+import { ShoesGuide, type PublishedDateMeta } from "./ShoesGuide";
+
+const posts = await getRoutablePosts();
+const publishedDates: Record<string, PublishedDateMeta> = {};
+
+for (const post of posts) {
+  if (post.data.series === "build-my-dance" && typeof post.data.seriesOrder === "number") {
+    publishedDates[postHref(post)] = {
+      label: formatDate(post.data.pubDate),
+      iso: post.data.pubDate.toISOString(),
+    };
+  }
+}
+---
+
+<ShoesGuide client:visible publishedDates={publishedDates} />
