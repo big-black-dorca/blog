@@ -933,6 +933,12 @@ img {
   line-height: 1.62;
   color: var(--reef-ink-muted);
 }
+.reef-supporting p {
+  margin: 0;
+}
+.reef-supporting p + p {
+  margin-top: 0.65rem;
+}
 .reef-spotlight a {
   color: var(--reef-ink);
   text-decoration-color: var(--reef-kicker);
