@@ -88,6 +88,7 @@ const ACTS: ActGroup[] = [
         num: 4,
         title: "The warnings were all there",
         hook: "Three warnings, one merge and a quarter of an hour.",
+        href: "/posts/build-my-dance-warnings-were-all-there/",
         forYou: {
           engineer: "why a written warning never stopped a merge.",
         },

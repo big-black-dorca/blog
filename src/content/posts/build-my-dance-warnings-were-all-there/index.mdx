@@ -1,0 +1,59 @@
+---
+title: "The warnings were all there"
+description: "Three written warnings, one hurried merge, a quarter-hour outage nobody noticed, and why a note is never a gate."
+pubDate: 2027-01-01T08:00:00Z
+tags: ["build-my-dance", "ci", "code-review"]
+series: "build-my-dance"
+seriesTitle: "Build My Dance · Season 1"
+seriesOrder: 4
+shoes: "engineer"
+authorship: "co-authored"
+authorshipNote: "Real incident timeline from the learnings ledger and final edits by Roger; prose drafted with AI agents."
+---
+
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+
+<ReefSpotlight
+  kicker="1 January 2027"
+  headline="Happy New Year from Big Black Dorca."
+  supporting="Episode 4 drops on day one of 2027—a short story about an outage nobody noticed. Here’s to shipping real things this year, with better checks than I had on 2 December."
+/>
+
+The agents told us what might break. They wrote it down. Then it broke.
+
+## Honest, but nobody’s job
+
+At the end of November we looked back at the bugs that had reached our main code—more than a dozen in nine days. Every change an agent makes ends with a list of what it couldn’t check under the heading “Not verified”, and most of those bugs were already sitting on one of those lists. Sign-in had only been tested against a stand-in, and a real email had never been sent.
+
+The agents had been completely honest; the trouble was that there was no next step, so the line was written, the change was merged, and the warning stayed behind. We agreed that every “Not verified” line would need an owner—how risky it is, who checks it, and when—but that rule wasn’t live yet when the next one hit.
+
+## Three warnings and a merge
+
+On 2 December, a change to sign-up needed new columns in the database. We update the database by hand, separately from the code, so the order matters. Database first, then code.
+
+The warning was on the change in GitHub. It was on the task (back when our tasks still lived in Trello). It was also on a separate to-do with my name on it. The reviewer approved the code, explained that sign-up would fail until the database was ready, and deliberately didn’t mark the change as ready to merge.
+
+Thirteen minutes later, I merged it.
+
+When the new code went live, the database still wasn’t ready. Sign-up was most likely down for about a quarter of an hour. I say “most likely” because nobody reported it. We didn’t have any users yet, which does wonders for your support record: sign-up down, zero complaints. We worked it out afterwards from the timestamps.
+
+<ReefSpotlight
+  kicker="Key learning"
+  headline="A note is not a gate."
+  supporting="If a step has to happen first, let a machine check that it happened."
+/>
+
+## The next day
+
+The fix was small: an automatic check now compares the database changes in the code with the ones the real databases have received, showing a red cross if they don’t match. On our setup, a red cross can’t physically stop me from merging, yet it’s still much harder to ignore than a sentence—and it doesn’t rely on me reading three warnings on a busy day.
+
+## What I’d pass on
+
+Search your last ten changes for phrases like “not tested”, “remember to” and “before you merge”, and for each one ask what would actually happen if everybody ignored it. If the answer is “nothing would stop us”, you haven’t found a safeguard—you’ve found a prediction.
+
+<FieldNote tone="tip" title="Agent log · 2 December, before the merge">
+  “I am not setting <code>ready-to-merge</code> while the PO Action is open.”
+</FieldNote>
+
+*Next (coming soon): an agent that can read everything and change nothing.*
