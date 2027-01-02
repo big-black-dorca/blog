@@ -1,0 +1,80 @@
+---
+title: "The inbox for an agent that couldn’t edit"
+description: "We built a post office so an agent could ask another agent to edit Google Docs—then moved 250+ tasks and specs to GitHub instead."
+pubDate: 2027-01-02T08:00:00Z
+tags: ["build-my-dance", "ai-workflows", "documentation"]
+series: "build-my-dance"
+seriesTitle: "Build My Dance · Season 1"
+seriesOrder: 5
+shoes: "engineer"
+authorship: "co-authored"
+authorshipNote: "Real migration history, GitHub metrics, and final edits by Roger; prose drafted from project logs with AI agents."
+rssWidgetNotes:
+  - "Spec changes reviewed and merged since the move (measured stat card showing 69 merged spec pull requests from 7 December to 1 January)"
+---
+
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DataComparison } from "@widgets";
+
+One of my agents could read every design document I had, yet couldn’t change a word of them. The documents lived in Google Drive, and its connection could create files but not edit them—so it would spot a mistake in a spec, explain the fix perfectly, and then be stuck.
+
+So we built it a post office.
+
+## How the post worked
+
+When the agent wanted something changed, it wrote a letter: what to change, why, why now, and how we’d know it was done. It saved the letter in a shared folder called the Design Inbox, with the time in the file name.
+
+A second agent, one that could edit documents, opened the letter, made the change and filed it in an archive. Nobody ever edited a letter. A correction was a new letter that named the one it replaced.
+
+It worked, and it left a tidy trail, yet it still needed someone to tell the second agent that there was post. That was me—the problem from [episode 2](/posts/build-my-dance-message-bus/) all over again, with documents instead of code.
+
+## The advice I didn’t take
+
+Our tasks lived somewhere else again, in Trello. On 27 November I asked an agent about moving them to GitHub, next to the code, and it said no: Trello was mentioned in more than a dozen of our files, there were dozens of open tasks and decisions, and the agents were in the middle of their work.
+
+It was good advice based on what it could see, but it couldn’t see my side. I was tired of carrying messages, reading Trello and Drive was using up too much of my AI plan, and I wanted code, tasks, and specs in one place where I could see every edit before it landed.
+
+So I moved anyway. More than 250 tasks went across in a day, the specs followed, and then the rules. For a while, the agents’ own instructions still mentioned Trello about fifty times.
+
+## What it changed
+
+The specs gained the most. An edit to a spec is now a proposal. I see the old line beside the new one, and nothing changes until I approve it.
+
+<DataComparison
+  client:visible
+  title="Spec changes reviewed and merged since the move"
+  fallbackSummary="Measured: 69 pull requests on the spec repository were reviewed and merged between 7 December and 1 January after moving specs out of Google Drive into GitHub."
+  tabs={[
+    {
+      id: "spec-prs",
+      label: "Merged spec PRs",
+      confidence: "Measured",
+      confidenceTone: "live",
+      caption: "Spec repository pull requests from 7 December to 1 January.",
+      stat: {
+        value: "69",
+        label: "Spec changes reviewed and merged",
+        detail: "Every edit reviewed line by line before landing—nice and tidy, with zero post-office handoffs.",
+      },
+    },
+  ]}
+/>
+
+And the post office closed. An agent that finds a mistake now proposes the fix itself.
+
+<ReefSpotlight
+  kicker="Key learning"
+  headline="If you’re building a clever way around a tool, the tool is telling you something."
+  supporting="Keep code, tasks and specs where your agents can read, edit and review them."
+/>
+
+## What I’d pass on
+
+Ask an agent for advice before a big move. Then write down what it couldn’t know: what tires you, what it costs you and what you want to stop doing. Sometimes that list is the deciding one.
+
+<FieldNote tone="tip" title="Agent log · 27 November">
+  “Unless something specific is bothering you, the migration cost looks bigger than the benefit.”
+</FieldNote>
+
+*Next (coming soon): the agents write a dance catalog, and it even has sources.*
