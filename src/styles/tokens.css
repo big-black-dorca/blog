@@ -60,6 +60,8 @@
   --status-warn-soft: #fdf3de;
   --status-danger: #bd343e;           /* Error / Alert / Blocked (5.1:1) */
   --status-danger-soft: #fdebed;
+  --diff-add-word: rgba(20, 122, 92, 0.24);
+  --diff-del-word: rgba(189, 52, 62, 0.22);
   --status-agent: #4a54b8;            /* AI-Drafted / Co-Authored colophon (6.1:1) */
   --status-agent-soft: #eef0fd;
 
@@ -141,6 +143,8 @@
   --status-warn-soft: rgba(232, 176, 75, 0.15);
   --status-danger: #f07178;           /* 5.77:1 AA */
   --status-danger-soft: rgba(240, 113, 120, 0.15);
+  --diff-add-word: rgba(70, 200, 158, 0.34);
+  --diff-del-word: rgba(240, 113, 120, 0.34);
   --status-agent: #8f9af5;            /* 6.5:1 AA+ */
   --status-agent-soft: rgba(143, 154, 245, 0.15);
 

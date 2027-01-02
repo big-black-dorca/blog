@@ -40,6 +40,150 @@ interface SplitRow {
   right?: DiffLine;
 }
 
+interface InlineSegment {
+  text: string;
+  changed: boolean;
+}
+
+function tokenizeLine(line: string): string[] {
+  return line.match(/\w+|\s+|[^\w\s]+/g) ?? [];
+}
+
+function mergeSegments(segments: InlineSegment[]): InlineSegment[] {
+  const merged: InlineSegment[] = [];
+  for (const seg of segments) {
+    if (!seg.text) continue;
+    const prev = merged[merged.length - 1];
+    if (prev && prev.changed === seg.changed) {
+      prev.text += seg.text;
+    } else {
+      merged.push({ ...seg });
+    }
+  }
+  return merged;
+}
+
+function computeInlineDiff(
+  oldCode: string,
+  newCode: string
+): { oldSegments: InlineSegment[]; newSegments: InlineSegment[] } | null {
+  if (oldCode === newCode) return null;
+  const a = tokenizeLine(oldCode);
+  const b = tokenizeLine(newCode);
+  const m = a.length;
+  const n = b.length;
+
+  // Guard against pathological line lengths
+  if (m === 0 || n === 0 || m * n > 25000) return null;
+
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i -= 1) {
+    for (let j = n - 1; j >= 0; j -= 1) {
+      if (a[i] === b[j]) {
+        dp[i][j] = dp[i + 1][j + 1] + 1;
+      } else {
+        dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+      }
+    }
+  }
+
+  const oldSegs: InlineSegment[] = [];
+  const newSegs: InlineSegment[] = [];
+  let i = 0;
+  let j = 0;
+  let sharedNonWsChars = 0;
+
+  while (i < m && j < n) {
+    if (a[i] === b[j]) {
+      oldSegs.push({ text: a[i], changed: false });
+      newSegs.push({ text: b[j], changed: false });
+      if (a[i].trim().length > 0) {
+        sharedNonWsChars += a[i].length;
+      }
+      i += 1;
+      j += 1;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      oldSegs.push({ text: a[i], changed: true });
+      i += 1;
+    } else {
+      newSegs.push({ text: b[j], changed: true });
+      j += 1;
+    }
+  }
+  while (i < m) {
+    oldSegs.push({ text: a[i], changed: true });
+    i += 1;
+  }
+  while (j < n) {
+    newSegs.push({ text: b[j], changed: true });
+    j += 1;
+  }
+
+  const maxLen = Math.max(oldCode.trim().length, newCode.trim().length);
+  if (maxLen === 0 || sharedNonWsChars / maxLen < 0.25) {
+    return null;
+  }
+
+  return {
+    oldSegments: mergeSegments(oldSegs),
+    newSegments: mergeSegments(newSegs),
+  };
+}
+
+function buildInlineDiffMap(hunks: DiffHunk[]): WeakMap<DiffLine, InlineSegment[]> {
+  const map = new WeakMap<DiffLine, InlineSegment[]>();
+  for (const hunk of hunks) {
+    const lines = hunk.lines;
+    let i = 0;
+    while (i < lines.length) {
+      if (lines[i].type !== "del") {
+        i += 1;
+        continue;
+      }
+      const dels: DiffLine[] = [];
+      const adds: DiffLine[] = [];
+      while (i < lines.length && lines[i].type === "del") {
+        dels.push(lines[i]);
+        i += 1;
+      }
+      while (i < lines.length && lines[i].type === "add") {
+        adds.push(lines[i]);
+        i += 1;
+      }
+      const pairCount = Math.min(dels.length, adds.length);
+      for (let k = 0; k < pairCount; k += 1) {
+        const diff = computeInlineDiff(dels[k].code, adds[k].code);
+        if (diff) {
+          map.set(dels[k], diff.oldSegments);
+          map.set(adds[k], diff.newSegments);
+        }
+      }
+    }
+  }
+  return map;
+}
+
+function renderCodeLine(line: DiffLine, inlineMap: WeakMap<DiffLine, InlineSegment[]>) {
+  const segments = inlineMap.get(line);
+  if (!segments) {
+    return <code>{line.code || " "}</code>;
+  }
+  const markClass = line.type === "add" ? "cd-word-add" : "cd-word-del";
+  return (
+    <code>
+      {segments.map((seg, idx) =>
+        seg.changed ? (
+          <mark key={idx} class={markClass}>
+            {seg.text}
+          </mark>
+        ) : (
+          seg.text
+        )
+      )}
+    </code>
+  );
+}
+
 function parsePatch(patch: string): DiffHunk[] {
   const rawLines = patch.replace(/\r\n/g, "\n").split("\n");
   const hunks: DiffHunk[] = [];
@@ -167,6 +311,8 @@ export function CodeDiff({
     () => (activeFile ? normalizeHunks(activeFile) : []),
     [activeFile]
   );
+
+  const inlineMap = useMemo(() => buildInlineDiffMap(hunks), [hunks]);
 
   const stats = useMemo(() => {
     let added = 0;
@@ -308,7 +454,7 @@ export function CodeDiff({
                                 {marker}
                               </td>
                               <td class="cd-code">
-                                <code>{line.code || " "}</code>
+                                {renderCodeLine(line, inlineMap)}
                               </td>
                             </tr>
                             {showNotes && line.note && (
@@ -354,7 +500,7 @@ export function CodeDiff({
                               <td
                                 class={`cd-code cd-split-code ${left ? `cd-cell-${left.type}` : "cd-cell-empty"} ${left?.highlight ? "cd-cell-highlight" : ""}`}
                               >
-                                <code>{left ? left.code || " " : ""}</code>
+                                {left ? renderCodeLine(left, inlineMap) : ""}
                               </td>
                               <td
                                 class={`cd-ln cd-split-ln cd-split-divider ${right ? `cd-cell-${right.type}` : "cd-cell-empty"} ${right?.highlight ? "cd-cell-highlight" : ""}`}
@@ -365,7 +511,7 @@ export function CodeDiff({
                               <td
                                 class={`cd-code cd-split-code ${right ? `cd-cell-${right.type}` : "cd-cell-empty"} ${right?.highlight ? "cd-cell-highlight" : ""}`}
                               >
-                                <code>{right ? right.code || " " : ""}</code>
+                                {right ? renderCodeLine(right, inlineMap) : ""}
                               </td>
                             </tr>
                             {notes.length > 0 && (
