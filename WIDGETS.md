@@ -41,6 +41,8 @@ Import from `@widgets` directly in `.mdx` files and always pass `client:visible`
    - Props: `title`, `subtitle?`, `fallbackSummary`, `options`, `defaultOptionId?`.
 4. **`<Checklist />`** — Progress-tracked engineering checklist with live completion readout, optional `localStorage` persistence (`storageKey`), and Reset button.
    - Props: `title`, `subtitle?`, `fallbackSummary`, `storageKey?`, `items`.
+5. **`<CodeDiff />`** — Interactive code diff viewer with Unified/Split layout toggle, multi-file tabs, Changes-only filter, and inline Sun-Glint Amber highlight notes (supports structured `hunks` or raw unified `patch` strings).
+   - Props: `title`, `subtitle?`, `fallbackSummary`, `files`, `defaultFileId?`, `defaultMode?`.
 
 > **Critical Astro Islands Rule:** Never pass JavaScript functions as props from `.mdx` into a `client:*` island. Astro serializes island props as JSON. If a widget needs custom logic or charting math, make it a **Tier 2** colocated component.
 

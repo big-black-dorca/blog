@@ -1600,6 +1600,211 @@ img {
   margin-top: 0.2rem;
 }
 
+/* CodeDiff */
+.cd-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--rule-belly);
+  border-radius: 8px;
+  background: var(--belly-tint);
+  margin-bottom: 0.85rem;
+}
+.cd-file-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.cd-filename {
+  font: 600 var(--text-sm) / 1.2 var(--mono);
+  color: var(--on-belly);
+  word-break: break-all;
+}
+.cd-lang {
+  font: 500 var(--text-xs) / 1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.22rem 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-belly);
+  background: var(--belly-elev);
+  color: var(--on-belly-muted);
+}
+.cd-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.cd-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--rule-belly);
+  background: var(--belly-elev);
+}
+.cd-seg-btn,
+.cd-toggle-btn {
+  font: 500 var(--text-xs) / 1 var(--mono);
+  padding: 0.4rem 0.72rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--on-belly-muted);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-snappy), color var(--dur-fast) var(--ease-snappy), border-color var(--dur-fast) var(--ease-snappy);
+}
+.cd-toggle-btn {
+  border-color: var(--rule-belly);
+  background: var(--belly-elev);
+}
+.cd-seg-btn:hover,
+.cd-toggle-btn:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.cd-toggle-btn:hover {
+  border-color: var(--accent);
+}
+.cd-seg-btn.active,
+.cd-toggle-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.cd-summary {
+  margin: 0 0 0.85rem;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--on-belly-muted);
+}
+.cd-hunks {
+  display: grid;
+  gap: 0.9rem;
+}
+.cd-hunk {
+  border: 1px solid var(--rule-belly);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--belly-elev);
+}
+.cd-hunk-header {
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule-belly);
+  background: var(--belly-tint);
+  font: 500 var(--text-xs) / 1.35 var(--mono);
+  color: var(--on-belly-muted);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.cd-table-wrap {
+  overflow-x: auto;
+}
+.cd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 0.84rem / 1.55 var(--mono);
+  color: var(--on-belly);
+}
+.cd-ln {
+  width: 1%;
+  min-width: 2.6rem;
+  padding: 0.14rem 0.55rem;
+  text-align: right;
+  color: var(--on-belly-muted);
+  user-select: none;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+  border-right: 1px solid var(--rule-belly);
+  opacity: 0.78;
+}
+.cd-sig {
+  width: 1.35rem;
+  padding: 0.14rem 0.25rem;
+  text-align: center;
+  user-select: none;
+  vertical-align: top;
+  font-weight: 700;
+}
+.cd-code {
+  padding: 0.14rem 0.85rem 0.14rem 0.45rem;
+  white-space: pre;
+  vertical-align: top;
+}
+.cd-code code {
+  font-family: inherit;
+  font-size: inherit;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+.cd-row-add,
+.cd-cell-add {
+  background: var(--status-live-soft);
+}
+.cd-row-add .cd-sig {
+  color: var(--status-live);
+}
+.cd-row-del,
+.cd-cell-del {
+  background: var(--status-danger-soft);
+}
+.cd-row-del .cd-sig {
+  color: var(--status-danger);
+}
+.cd-row-highlight {
+  box-shadow: inset 3px 0 0 var(--accent-2-fill);
+}
+.cd-cell-highlight.cd-split-ln {
+  box-shadow: inset 3px 0 0 var(--accent-2-fill);
+}
+.cd-table-split {
+  table-layout: fixed;
+  min-width: 640px;
+}
+.cd-split-ln {
+  width: 2.8rem;
+}
+.cd-split-code {
+  width: calc(50% - 2.8rem);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.cd-split-divider {
+  border-left: 1px solid var(--rule-belly);
+}
+.cd-cell-empty {
+  background: var(--belly-tint);
+  opacity: 0.55;
+}
+.cd-note-row td {
+  padding: 0.45rem 0.85rem;
+  border-top: 1px solid var(--rule-belly);
+  border-bottom: 1px solid var(--rule-belly);
+  background: var(--accent-2-soft);
+}
+.cd-note {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font: 400 var(--text-sm) / 1.48 var(--body);
+  color: var(--on-belly);
+}
+.cd-note + .cd-note {
+  margin-top: 0.3rem;
+}
+.cd-note-badge {
+  flex: none;
+  font: 600 var(--text-xs) / 1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-2);
+}
+
 /* 4-Series Chart Bar Visualization (Lagoon / Amber / Indigo / Slate) */
 .bar-row {
   display: grid;
