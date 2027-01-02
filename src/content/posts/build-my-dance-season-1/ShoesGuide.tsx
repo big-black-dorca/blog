@@ -97,6 +97,7 @@ const ACTS: ActGroup[] = [
         num: 5,
         title: "The inbox for an agent that couldn’t edit",
         hook: "A clever workaround, and what it was trying to tell me.",
+        href: "/posts/build-my-dance-inbox-for-an-agent/",
         forYou: {
           engineer: "when a clever workaround means the setup is wrong.",
         },
