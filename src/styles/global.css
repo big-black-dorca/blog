@@ -1707,13 +1707,13 @@ img {
 .cd-table {
   width: 100%;
   border-collapse: collapse;
-  font: 400 0.84rem / 1.55 var(--mono);
+  font: 400 0.78rem / 1.48 var(--mono);
   color: var(--on-belly);
 }
 .cd-ln {
   width: 1%;
-  min-width: 2.6rem;
-  padding: 0.14rem 0.55rem;
+  min-width: 2.1rem;
+  padding: 0.12rem 0.4rem;
   text-align: right;
   color: var(--on-belly-muted);
   user-select: none;
@@ -1723,15 +1723,15 @@ img {
   opacity: 0.78;
 }
 .cd-sig {
-  width: 1.35rem;
-  padding: 0.14rem 0.25rem;
+  width: 1.1rem;
+  padding: 0.12rem 0.15rem;
   text-align: center;
   user-select: none;
   vertical-align: top;
   font-weight: 700;
 }
 .cd-code {
-  padding: 0.14rem 0.85rem 0.14rem 0.45rem;
+  padding: 0.12rem 0.65rem 0.12rem 0.35rem;
   white-space: pre;
   vertical-align: top;
 }
@@ -1803,6 +1803,46 @@ img {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent-2);
+}
+@media (max-width: 44rem) {
+  .cd-toolbar {
+    padding: 0.55rem 0.7rem;
+  }
+  .cd-hunk-header {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.7rem;
+  }
+  .cd-table {
+    font-size: 0.72rem;
+    line-height: 1.42;
+  }
+  .cd-ln {
+    min-width: 1.75rem;
+    padding: 0.1rem 0.3rem;
+    font-size: 0.66rem;
+  }
+  .cd-sig {
+    width: 0.95rem;
+    padding: 0.1rem 0.1rem;
+  }
+  .cd-code {
+    padding: 0.1rem 0.5rem 0.1rem 0.25rem;
+  }
+  .cd-table-split {
+    min-width: 520px;
+  }
+  .cd-split-ln {
+    width: 2rem;
+  }
+  .cd-split-code {
+    width: calc(50% - 2rem);
+  }
+  .cd-note-row td {
+    padding: 0.4rem 0.6rem;
+  }
+  .cd-note {
+    font-size: var(--text-xs);
+  }
 }
 
 /* 4-Series Chart Bar Visualization (Lagoon / Amber / Indigo / Slate) */
