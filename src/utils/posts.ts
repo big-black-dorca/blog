@@ -81,14 +81,14 @@ export function getPostLastModified(post: BlogPost): Date | null {
 }
 
 export async function getPublishedPosts(): Promise<BlogPost[]> {
-  const all = await getCollection("posts", ({ data }) => !data.draft);
+  // PREVIEW BRANCH ONLY: include draft posts so they render on the preview URL (revert before merging to main).
+  const all = await getCollection("posts");
   return all.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
 export async function getRoutablePosts(): Promise<BlogPost[]> {
-  const all = await getCollection("posts", ({ data }) =>
-    import.meta.env.PROD ? !data.draft : true
-  );
+  // PREVIEW BRANCH ONLY: include draft posts so they render on the preview URL (revert before merging to main).
+  const all = await getCollection("posts");
   return all.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
