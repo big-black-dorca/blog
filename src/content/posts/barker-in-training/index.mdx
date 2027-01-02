@@ -1,0 +1,168 @@
+---
+title: "Barker-in-training"
+description: "Before Barker was allowed to shout, it rode along with a notebook—practising on 150 old changes and catching its worst habit across 70 live ones."
+pubDate: 2027-01-09T08:00:00Z
+tags: ["barker", "ai-workflows", "testing"]
+series: "barker"
+seriesTitle: "Barker · Season 1"
+seriesOrder: 2
+seriesLabel: "Stop 2 of 5"
+seriesShortLabel: "Stop 2"
+seriesAllLabel: "Full route →"
+seriesSubtitle: "Nakasakay (On board) · Voice: writes in a notebook"
+authorship: "co-authored"
+authorshipNote: "Cebu jeepney framing, replay methodology, and live-week measurements by Roger; prose and interactive widgets drafted with AI agents."
+draft: true
+rssWidgetNotes:
+  - "Your call: A change that only touches the browser tests (interactive decision tree putting you in the trainee barker's shoes)."
+  - "Same trainee, two tests (measured replay of 150 old changes vs. live week of 70 changes)."
+---
+
+import BarkerFare from "@/components/BarkerFare.astro";
+import BarkerSignboard from "@/components/BarkerSignboard.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DataComparison, DecisionTree } from "@widgets";
+
+<BarkerSignboard
+  stop="Stop 2 of 5"
+  stage="Nakasakay (On board)"
+  dates="8–22 December"
+  voice="Writes in a notebook"
+/>
+
+<FieldNote tone="note" title="Logbook · 8 December, after the first replay">
+  “So the router over-flags Gate (safe side) but must not be the only Gate detector.”
+  <br />
+  <em>Gate is our word for a risky change: one that only I may merge.</em>
+</FieldNote>
+
+Before you ever shout a route at a Cebu terminal, you ride it. You squeeze onto the bench (*sikit-sikit lang*), watch which corners belong to which signboard, and learn the streets nobody remembers to write on the windshield.
+
+Barker’s first job was the same: ride along with a notebook. It could inspect every open change and write down what it *would* have shouted, while nobody heard a word. On screen, that stage is called **Barker-in-training**.
+
+There was just one problem. On its first evening, there were no open changes to ride along with.
+
+<DecisionTree
+  client:visible
+  title="A change that only touches the browser tests"
+  subtitle="Your call — you’re the trainee barker with a notebook. What do you write down?"
+  fallbackSummary="No routing rule had claimed the browser-test folder yet, so the trainee barker did what it always does when unsure: stopped and wrote down 'Call the operator.'"
+  startId="tests"
+  nodes={{
+    tests: {
+      kind: "question",
+      prompt: "A clean change arrives that only edits files inside the browser-test folder. Who should review it?",
+      options: [
+        {
+          label: "“The app reviewer”",
+          detail: "Browser tests check the app UI, so send it there",
+          next: "app",
+        },
+        {
+          label: "“The infrastructure reviewer”",
+          detail: "Test runners and harnesses live closer to infra",
+          next: "infra",
+        },
+        {
+          label: "“I don’t know. Call the operator”",
+          detail: "No rule claims this folder—hand it to a human",
+          next: "operator",
+        },
+      ],
+    },
+    app: {
+      kind: "result",
+      badge: "Reasonable, not in the rules",
+      headline: "Reasonable, and not in the rules",
+      summary:
+        "Nobody had told Barker which reviewer owned that folder, and Barker isn’t allowed to guess.",
+    },
+    infra: {
+      kind: "result",
+      badge: "Where we put it later",
+      headline: "That’s where we put it, a week later",
+      summary:
+        "Once we saw the pattern in the notebook, we assigned the folder to the infrastructure reviewer. During the test, no rule said so.",
+    },
+    operator: {
+      kind: "result",
+      badge: "What the trainee wrote",
+      headline: "That’s what the trainee wrote",
+      summary:
+        "Safe every time, and exhausting by the fifteenth change in a single week.",
+    },
+  }}
+/>
+
+## Practising on old trips
+
+With an empty queue, we gave Barker the past. We took the last 150 merged changes, replayed each one as if it were brand new, and compared Barker’s notebook with what had actually happened.
+
+On the question that mattered most—*“is this one risky?”*—it agreed with us on 129. It was overly cautious on 16. It missed 5.
+
+Reading those five misses, the pattern was clear: I had marked them risky for product or privacy reasons you can’t spot from file paths alone. Better file rules would never be enough, so Barker learned to listen too—if a person has already called a change risky, it stays risky.
+
+## A week in the real queue
+
+Next came a week of live traffic (11–18 December): 70 changes, and not a single risky one missed. That was the headline I’d been waiting for—and it was hiding a second number. Our agents had reviewed all 70, yet Barker would have called a reviewer for only 22.
+
+<DataComparison
+  client:visible
+  title="Same trainee, two tests"
+  subtitle="What Barker’s notebook recorded across 150 replayed changes and 70 live changes."
+  fallbackSummary="In the replay of 150 old changes, Barker agreed on risk for 129, was too careful on 16, and missed 5. In the live week of 70 changes it missed zero risky changes, but would have sent only 22 to review, handed 31 to a person, and left 17 waiting for checks."
+  tabs={[
+    {
+      id: "replay",
+      label: "Replay (150 old)",
+      confidence: "Measured",
+      confidenceTone: "live",
+      caption: "First replay on 8 December comparing Barker’s risk call against historical merges.",
+      bars: [
+        { label: "Agreed with us", value: 129, displayValue: "129", detail: "86% of replayed changes", series: 1 },
+        { label: "Too careful (over-flagged)", value: 16, displayValue: "16", detail: "Safe side", series: 2 },
+        { label: "Missed risky change", value: 5, displayValue: "5", detail: "Product/privacy risk not visible in paths", series: 3 },
+      ],
+    },
+    {
+      id: "live-week",
+      label: "Live week (70 real)",
+      confidence: "Measured",
+      confidenceTone: "live",
+      caption: "Shadow-mode traffic from 11–18 December. Zero risky changes missed.",
+      bars: [
+        { label: "Handed to a person", value: 31, displayValue: "31", detail: "15 had no owner in the rules", series: 2 },
+        { label: "Sent to review", value: 22, displayValue: "22", detail: "Out of 70 our agents reviewed", series: 1 },
+        { label: "Still waiting for checks", value: 17, displayValue: "17", detail: "Automated checks not finished yet", series: 4 },
+      ],
+    },
+  ]}
+/>
+
+Almost half of what it handed to me (15 of 31) had no owner in the rules. Leave out the risky ones, and every single one came from one folder: our browser tests. No route had claimed it, so Barker did what it does when unsure and called me. With its voice switched on, it would have buzzed me all week.
+
+<FieldNote tone="tip" title="Screenshot placeholder · Shot #3">
+  Insert inline screenshot here: <code>public/images/posts/barker/trainee-notebook.png</code> — showing the <strong>Barker-in-training</strong> badge and a recorded shadow-mode notebook entry.
+</FieldNote>
+
+## No second week
+
+The fix was tiny: give the folder an owner. The obvious next step was another week of silent watching. Instead, we replayed old changes against the updated rules, checking specifically for the two failures that worried us. Replaying is faster than waiting for live traffic—and you can run it again tomorrow.
+
+<ReefSpotlight
+  kicker="Painted on the jeep · Pintal sa jeepney"
+  headline="Libre ang praktis sa daang biyahe."
+  supporting="Your old trips are a free driving test."
+/>
+
+<FieldNote tone="tip" title="Draft check · Cebuano">
+  Placeholder Cebuano slogan for Roger’s ear check before publishing—does “Libre ang praktis sa daang biyahe.” feel natural?
+</FieldNote>
+
+<BarkerFare
+  cost="Two weeks without any live help from Barker."
+  bought="Its worst habit stayed in a notebook instead of flooding my inbox."
+/>
+
+*Next stop: [Barker gets its voice, asks a question, and never hears the answer.](/posts/barker-try-again-later/)*

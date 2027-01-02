@@ -3110,3 +3110,121 @@ footer {
     scroll-behavior: auto;
   }
 }
+
+/* Barker series editorial blocks & Route Map widget */
+.barker-signboard {
+  margin: 0 0 1.5rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--rule-belly);
+  background: var(--belly-elev);
+  overflow: hidden;
+}
+.barker-signboard-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 1rem;
+  background: var(--belly-tint);
+  border-bottom: 1px solid var(--rule-belly);
+}
+.barker-signboard-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 600 var(--text-xs) / 1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--on-belly);
+}
+.barker-signboard-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.barker-signboard-dates {
+  font: 500 var(--text-xs) / 1 var(--mono);
+  color: var(--on-belly-muted);
+  font-variant-numeric: tabular-nums;
+}
+.barker-signboard-body {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1rem;
+}
+.barker-signboard-stage {
+  margin: 0;
+  font: 700 var(--text-md) / 1.35 var(--display);
+  color: var(--on-belly);
+}
+.barker-signboard-voice {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--on-belly-muted);
+}
+.barker-signboard-voice strong {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  margin-right: 0.3rem;
+}
+
+.barker-fare {
+  margin: 2rem 0 1.5rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--rule-belly);
+  background: var(--belly-elev);
+  overflow: hidden;
+}
+.barker-fare-head {
+  padding: 0.55rem 1rem;
+  background: var(--belly-tint);
+  border-bottom: 1px solid var(--rule-belly);
+}
+.barker-fare-kicker {
+  font: 600 var(--text-xs) / 1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+.barker-fare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+.barker-fare-cell {
+  padding: 0.95rem 1rem;
+}
+.barker-fare-cell + .barker-fare-cell {
+  border-left: 1px solid var(--rule-belly);
+}
+.barker-fare-cell dt {
+  margin: 0 0 0.35rem;
+  font: 600 var(--text-xs) / 1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-belly-muted);
+}
+.barker-fare-cell dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--on-belly);
+}
+@media (max-width: 600px) {
+  .barker-fare-grid {
+    grid-template-columns: 1fr;
+  }
+  .barker-fare-cell + .barker-fare-cell {
+    border-left: 0;
+    border-top: 1px solid var(--rule-belly);
+  }
+}

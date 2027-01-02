@@ -1,0 +1,24 @@
+---
+interface Props {
+  cost: string;
+  bought: string;
+}
+
+const { cost, bought } = Astro.props;
+---
+
+<aside class="barker-fare" aria-label="Fare summary">
+  <div class="barker-fare-head">
+    <span class="barker-fare-kicker">Plete · Fare</span>
+  </div>
+  <dl class="barker-fare-grid">
+    <div class="barker-fare-cell">
+      <dt>What it cost</dt>
+      <dd>{cost}</dd>
+    </div>
+    <div class="barker-fare-cell">
+      <dt>What it bought</dt>
+      <dd>{bought}</dd>
+    </div>
+  </dl>
+</aside>

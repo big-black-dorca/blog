@@ -1,0 +1,132 @@
+---
+title: "No points for saying yes"
+description: "I wanted a dashboard I actually enjoyed opening, with streaks and decorations—and realized rewarding fast approvals would ruin the one job only I can do."
+pubDate: 2027-01-11T08:00:00Z
+tags: ["barker", "product", "design"]
+series: "barker"
+seriesTitle: "Barker · Season 1"
+seriesOrder: 4
+seriesLabel: "Stop 4 of 5"
+seriesShortLabel: "Stop 4"
+seriesAllLabel: "Full route →"
+seriesSubtitle: "Andam na (Ready) · Voice: asks for my OK"
+authorship: "co-authored"
+authorshipNote: "Cebu jeepney framing, incentive rules, and UI decisions by Roger; prose and interactive decision widget drafted with AI agents."
+draft: true
+rssWidgetNotes:
+  - "Your call: Which one deserves a badge? (interactive decision tree on what operator incentives actually teach)."
+---
+
+import BarkerFare from "@/components/BarkerFare.astro";
+import BarkerSignboard from "@/components/BarkerSignboard.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DecisionTree } from "@widgets";
+
+<BarkerSignboard
+  stop="Stop 4 of 5"
+  stage="Andam na (Ready)"
+  dates="19–29 December"
+  voice="Asks for my OK"
+/>
+
+<FieldNote tone="note" title="Logbook · 19 December">
+  “Nothing is rewarded or timed for approving, for speed, or for raising a mode.”
+</FieldNote>
+
+A good Cebu jeepney has personality you can spot a block away: hand-painted signboards, witty slogans above the windshield, string lights along the ceiling, and a polished chrome horse on the hood. You feel the driver’s pride in the ride—and none of those decorations were earned by blowing through red lights.
+
+Barker has a page where I watch what it’s doing, and I wanted a dashboard I actually enjoyed opening—maybe a streak, maybe a few decorations. That meant deciding what earns them.
+
+The tempting answer was my approvals. Risky changes wait for me, taking a median of 2.3 hours to merge compared to half an hour for routine work. Awarding a point for every quick *yes* would have pulled that number down fast.
+
+<DecisionTree
+  client:visible
+  title="Which one deserves a badge?"
+  subtitle="Your call — you’re designing the operator’s dashboard. What should earn a reward?"
+  fallbackSummary="Barker’s dashboard rewards quiet weeks with nothing left sitting ignored. It never rewards fast approvals or giving Barker more power."
+  startId="badge"
+  nodes={{
+    badge: {
+      kind: "question",
+      prompt: "You want to add one streak or decoration to the operator’s screen. What do you reward?",
+      options: [
+        {
+          label: "“Approving within five minutes”",
+          detail: "Cut down the 2.3-hour wait on risky changes",
+          next: "fast",
+        },
+        {
+          label: "“Giving Barker more power”",
+          detail: "Celebrate every time you promote it to a higher mode",
+          next: "power",
+        },
+        {
+          label: "“A week with nothing left waiting”",
+          detail: "Keep routine work moving without nudging approvals",
+          next: "calm",
+        },
+      ],
+    },
+    fast: {
+      kind: "result",
+      badge: "Wrong incentive",
+      headline: "You’ll get fast approvals",
+      summary:
+        "You won’t know if anyone actually read the risky change—and slowing down to read it is the whole reason it came to a human.",
+    },
+    power: {
+      kind: "result",
+      badge: "Premature trust",
+      headline: "You’ll get a powerful Barker",
+      summary:
+        "Whether it was actually ready for that promotion is another question. Trust should follow evidence, not a nearly-full progress bar.",
+    },
+    calm: {
+      kind: "result",
+      badge: "What we built",
+      headline: "That’s the one we built",
+      summary:
+        "A quiet week with no ignored routine work hangs string lights in the terminal. Changes waiting for your OK never break the streak.",
+    },
+  }}
+/>
+
+## The wrong kind of working
+
+That was the trap. Risky changes come to me specifically so someone slows down. A badge for fast approvals would pay me to stop doing the one job Barker isn’t allowed to do.
+
+The same goes for giving Barker more authority. That should happen when the evidence holds up, not because a progress bar looks tempting. So the card asking for my OK says it straight on the screen: **“Giving your OK never earns points.”**
+
+## What earns a decoration
+
+Calm does. The streak is called ***Walay tambay***—roughly “nobody hanging around”—and counts days when no routine change sat ignored. Changes waiting for my review never break it, so the screen never nags me to hurry.
+
+The decorations follow the same rule. A quiet week hangs string lights in the terminal; a quiet month puts a chrome horse on the jeeps. Nothing is stored as a score—the page derives it all from the records Barker keeps anyway.
+
+<FieldNote tone="tip" title="Screenshot placeholder · Shot #4 (High impact)">
+  Insert screenshot here: <code>public/images/posts/barker/andam-na-desk.png</code> — Desk card with one change waiting for OK, <strong>“Giving your OK never earns points.”</strong> clearly visible, plus the <em>Walay tambay</em> streak / string lights (and <em>Dili pa andam</em> if nearby).
+</FieldNote>
+
+## The nag I missed
+
+After being so careful about rewards, a plain counter caught me out. The page showed how many changes were waiting for my OK, and until 29 December it included drafts, failing checks, and changes a reviewer had already sent back—none of which I could act on.
+
+Now a change only counts when I can actually decide on it, or when it’s stuck and needs a person. Everything else waits quietly in its own list: ***Dili pa andam***, not ready yet.
+
+<ReefSpotlight
+  kicker="Painted on the jeep · Pintal sa jeepney"
+  headline="Ang hapsay nga biyahe ang premyohon, dili ang dali nga oo."
+  supporting="Reward the quiet road, not the fast yes."
+/>
+
+<FieldNote tone="tip" title="Draft check · Cebuano">
+  Placeholder Cebuano slogan for Roger’s ear check before publishing—does “Ang hapsay nga biyahe ang premyohon, dili ang dali nga oo.” sound natural, or would you tighten it?
+</FieldNote>
+
+<BarkerFare
+  cost="I gave up the easiest gamification trick to make myself faster."
+  bought="When the dashboard says it needs me, it actually does."
+/>
+
+*Next stop: [the change is merged, and Barker’s counter misses it.](/posts/barker-count-that-missed-its-own-successes/)*

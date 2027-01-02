@@ -1,0 +1,152 @@
+---
+title: "One minute of work, six of waiting"
+description: "Reviews took one minute, but waited a median of six to start—because jeepneys leave when they’re full, and mine was leaving on a 15-minute clock."
+pubDate: 2027-01-13T08:00:00Z
+tags: ["barker", "ai-workflows", "metrics"]
+series: "barker"
+seriesTitle: "Barker · Season 1"
+seriesOrder: 6
+seriesLabel: "Epilogue · Lugar lang"
+seriesShortLabel: "Epilogue"
+seriesAllLabel: "Full route →"
+seriesSubtitle: "Lugar lang (End of the line) · Leaves on real signals"
+authorship: "co-authored"
+authorshipNote: "Cebu jeepney framing, real review-latency measurements, and closing reflections by Roger; prose and interactive widgets drafted with AI agents."
+draft: true
+rssWidgetNotes:
+  - "Your call: The checks just turned green (interactive decision tree on how long a one-minute review waits to start)."
+  - "Work and waiting (measured median review duration vs. wait to start vs. agents' late return)."
+---
+
+import BarkerFare from "@/components/BarkerFare.astro";
+import BarkerSignboard from "@/components/BarkerSignboard.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DataComparison, DecisionTree } from "@widgets";
+
+<BarkerSignboard
+  stop="Epilogue"
+  stage="Lugar lang (End of the line)"
+  dates="29–31 December"
+  voice="Leaves when ready"
+/>
+
+<FieldNote tone="note" title="Logbook · 31 December">
+  “I’m tired of being the human messenger.”
+</FieldNote>
+
+On a Cebu jeepney, you don’t check a schedule on the wall to know when it’s moving or stopping. You tap a coin on the metal handrail, or call out *“Lugar lang!”* or *“Daplin lang!”* as your corner comes up, and the driver pulls over. Everything runs on real signals from real people.
+
+On 29 December, Barker looked after its own repository for the first time. It called a reviewer for a small change to its own code, the reviewer approved it 44 seconds later, and I merged it within the next minute.
+
+Barker found out a quarter of an hour later, on its next round. Its first act as its own manager was to note down the approval of something already finished.
+
+<DecisionTree
+  client:visible
+  title="The checks just turned green"
+  subtitle="Your call — the review itself takes one minute. How long does it wait before it even starts?"
+  fallbackSummary="Across 19 measured reviews, a review took about 1 minute, waited a median of 6.2 minutes to start (14 minutes at worst), and agents returned a median of 15.6 minutes after the answer had already arrived."
+  startId="wait"
+  nodes={{
+    wait: {
+      kind: "question",
+      prompt: "Automated checks just turned green on a change. The reviewer only needs a minute. How long until it starts?",
+      options: [
+        {
+          label: "“Straight away”",
+          detail: "The checks are done, so Barker dispatches immediately",
+          next: "now",
+        },
+        {
+          label: "“About six minutes”",
+          detail: "Roughly half a 15-minute round",
+          next: "six",
+        },
+        {
+          label: "“About a quarter of an hour”",
+          detail: "A full round if you just missed the last jeep",
+          next: "fifteen",
+        },
+      ],
+    },
+    now: {
+      kind: "result",
+      badge: "Only if you’re lucky",
+      headline: "Only if you’re lucky",
+      summary:
+        "Barker had to be passing at that exact second. On a 15-minute clock, most changes miss the jeep.",
+    },
+    six: {
+      kind: "result",
+      badge: "The median wait",
+      headline: "That’s the median",
+      summary:
+        "Six minutes of waiting for one minute of actual review work—before the answer even waited for the next round to be read.",
+    },
+    fifteen: {
+      kind: "result",
+      badge: "The worst case",
+      headline: "That’s the worst case",
+      summary:
+        "The longest wait we measured was 14 minutes—nearly a full round of sitting at the curb with green checks.",
+    },
+  }}
+/>
+
+## Counting the gaps
+
+We had spent weeks making the work itself faster, so on the last day of the year we finally timed the gaps *between* the work. Across 19 reviews (29–31 December), a review took about 1 minute. Waiting for it to start took a median of 6.2 minutes, and 14 minutes at worst. Then the answer waited for another round before Barker read it.
+
+The agents were waiting too. When they needed a review, they set themselves a reminder and guessed when to come back. Across 11 of those reminders, the median one fired 15.6 minutes *after* the answer had already arrived.
+
+<DataComparison
+  client:visible
+  title="Work and waiting"
+  subtitle="Measured medians across 19 reviews and 11 agent reminders (29–31 December)."
+  fallbackSummary="Median review duration: 1.0 minute. Median wait for the review to start: 6.2 minutes. Median agent late return after the answer arrived: 15.6 minutes."
+  tabs={[
+    {
+      id: "gaps",
+      label: "Median minutes",
+      confidence: "Measured",
+      confidenceTone: "live",
+      caption: "29–31 December snapshot (19 reviews, 11 agent check-in reminders).",
+      bars: [
+        { label: "Agents’ late return", value: 15.6, displayValue: "15.6 min", detail: "After the review answer had already arrived", series: 3 },
+        { label: "Wait for review to start", value: 6.2, displayValue: "6.2 min", detail: "Up to 14 min at worst on a 15-min clock", series: 2 },
+        { label: "The review itself", value: 1.0, displayValue: "1.0 min", detail: "Actual work time", series: 1 },
+      ],
+    },
+  ]}
+/>
+
+## Jeepneys don’t run on the clock
+
+A jeepney leaves when it’s full. Mine left every fifteen minutes, whether or not anyone was on board. That was a sensible starting point: a fixed timer is simple and hard to break—and it was as often as we could afford while every round read 20,000 database rows. Once we fixed the queries (see [*Garahe · Krudo*](/posts/barker-dashboard-that-ate-the-day/)), a round dropped to about 700 rows, and we could finally change how Barker leaves.
+
+Now Barker is learning to roll on real events: checks turning green, a review arriving, a change closing. The 15-minute round stays as a safety net for anything it misses. I’m also handing over the safest of the changes that used to wait for me, keeping only the ones touching security, permissions, and money.
+
+## Still the messenger
+
+This whole effort started because I was tired of carrying messages back and forth between AI agents (the same bottleneck I ran into building [Build My Dance](/posts/build-my-dance-message-bus/)). I built a barker so I could stop—and three weeks later I wrote almost the exact same complaint into the log.
+
+The messages were different, though. I used to carry every single one. Now I only carry the ones I kept for myself without asking whether I still should.
+
+There are things I can’t prove yet. I never measured how much AI usage Barker saves, and it hasn’t earned its next promotion. It still can’t merge a single line of code, and I’m in no rush to change that.
+
+<ReefSpotlight
+  kicker="Painted on the jeep · Pintal sa jeepney"
+  headline="Orasi ang paghulat, dili lang ang pagdagan."
+  supporting="Time the waiting, not just the driving."
+/>
+
+<FieldNote tone="tip" title="Draft check · Cebuano">
+  Placeholder Cebuano slogan for Roger’s ear check before publishing—does “Orasi ang paghulat, dili lang ang pagdagan.” feel natural?
+</FieldNote>
+
+<BarkerFare
+  cost="Three weeks, 111 merged changes in Barker’s own repo, and one more system to care for."
+  bought="I know exactly which waiting is still mine."
+/>
+
+*Lugar lang. This is where I get off, for now. If you want to look under the hood, the Garahe is open: [Pintal (Jeepney paint)](/posts/barker-sakay-na/) and [Krudo (Fuel)](/posts/barker-dashboard-that-ate-the-day/).*

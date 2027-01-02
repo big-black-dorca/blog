@@ -1,0 +1,134 @@
+---
+title: "The loudest person at the terminal"
+description: "I was the one shouting which AI agent worked next, so we built a barker out of plain code—and wrote down everything it is forbidden to do."
+pubDate: 2027-01-08T09:00:00Z
+tags: ["barker", "ai-workflows", "automation"]
+series: "barker"
+seriesTitle: "Barker · Season 1"
+seriesOrder: 1
+seriesLabel: "Stop 1 of 5"
+seriesShortLabel: "Stop 1"
+seriesAllLabel: "Full route →"
+seriesSubtitle: "Linya (In line) · Voice: none yet"
+authorship: "co-authored"
+authorshipNote: "Cebu jeepney framing, architecture decisions, and real project logs by Roger; prose and interactive decision widget drafted with AI agents."
+draft: true
+rssWidgetNotes:
+  - "Your call: The checks are green, but it touches sign-in (interactive decision tree putting you in the barker's shoes)."
+---
+
+import BarkerFare from "@/components/BarkerFare.astro";
+import BarkerSignboard from "@/components/BarkerSignboard.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DecisionTree } from "@widgets";
+
+<BarkerSignboard
+  stop="Stop 1 of 5"
+  stage="Linya (In line)"
+  dates="5–8 December"
+  voice="None yet"
+/>
+
+<FieldNote tone="note" title="Logbook · 8 December">
+  “The dispatcher replaces relaying, picking and starting subagents; the judgment a lead does is not yet measured.”
+</FieldNote>
+
+Growing up in Cebu, jeepneys were how I got everywhere—to school, through Colon, out toward Ayala or Banilad, squeezing onto the bench (*sikit-sikit lang*) or hanging on at the back (*kapyot*) when the evening rush hit. Before you even climbed in, the loudest person at the terminal wasn’t the driver. It was the barker, calling out the route, waving passengers into the last open seats, and slapping the side of the roof—*“Larga na!”*—once the jeep was full enough to roll.
+
+Barkers don’t drive, and they don’t pick the road. Take them away, though, and everyone stands at the curb wondering which jeep leaves next.
+
+Living in Barcelona now, I didn’t expect to miss that voice—until I realized I had become it for my own team of AI agents. While building a dance app ([Build My Dance](/posts/build-my-dance-season-1/)) in thirty to sixty minutes a day, I spent half my time doing the shouting: *This one’s ready. That one’s stuck. Who’s next?* Because I only had an hour a day, a lot of jeeps sat idling at the curb.
+
+<DecisionTree
+  client:visible
+  title="The checks are green, but it touches sign-in"
+  subtitle="Your call — you’re the barker at the terminal. What do you shout?"
+  fallbackSummary="When a change passes its automated checks but touches a risky area such as sign-in, Barker calls a reviewer and leaves the merge to a person."
+  startId="call"
+  nodes={{
+    call: {
+      kind: "question",
+      prompt: "All automated checks just passed on a change that touches user sign-in. What do you call out?",
+      options: [
+        {
+          label: "“Merge it!”",
+          detail: "The checks are green—ship it while the road is clear",
+          next: "merge",
+        },
+        {
+          label: "“Inspector first, then the operator!”",
+          detail: "Call an automated reviewer, then hold it for a human OK",
+          next: "inspector",
+        },
+        {
+          label: "“Everybody wait!”",
+          detail: "Hold the whole line until a human checks in",
+          next: "wait",
+        },
+      ],
+    },
+    merge: {
+      kind: "result",
+      badge: "Not yours to shout",
+      headline: "Not yours to shout",
+      summary:
+        "Green checks only say the tests passed. Sign-in is on the risky list, so a person decides whether it merges—never the barker.",
+    },
+    inspector: {
+      kind: "result",
+      badge: "That’s Barker’s call",
+      headline: "That’s Barker’s call",
+      summary:
+        "It calls a reviewer straight away so the feedback is ready, and leaves the merge decision to me.",
+    },
+    wait: {
+      kind: "result",
+      badge: "Nobody’s coming",
+      headline: "Nobody’s coming",
+      summary:
+        "The checks are already done, so there’s nothing left to wait for. Calling the reviewer now saves a whole round.",
+    },
+  }}
+/>
+
+## A job with no opinions
+
+When I actually looked at what I was shouting, very little of it needed intelligence. Have the automatic checks passed? Does this change touch something risky? Is it waiting on another piece of work? You can look all of that up.
+
+So a second team of agents built me a barker out of plain code, with no AI inside. Every fifteen minutes it walks the line of open changes, applies a short list of fixed rules, and calls out what should happen next. It runs on a free cloud plan. For twelve days we called it “the dispatcher” in the repo, and then it got its real name.
+
+<FieldNote tone="tip" title="Screenshot placeholder · Shot #2">
+  Insert inline screenshot here: <code>public/images/posts/barker/linya-queue.png</code> — cropped view of the <em>Linya</em> column with open <em>pasahero</em> cards and Barker’s mode badge.
+</FieldNote>
+
+## What it is forbidden to do
+
+The list I care about more is the other one:
+
+- **It can’t merge or release anything.** It can call a reviewer; it can never wave a change through.
+- **It doesn’t guess.** If something is missing or unclear, it stops and calls a person.
+- **It doesn’t read between the lines.** It looks for fixed signals—labels, check states, file paths—and leaves the conversation to those who can judge it.
+
+<ReefSpotlight
+  kicker="Painted on the jeep · Pintal sa jeepney"
+  headline="Dili ang barker ang mo-drive."
+  supporting="The barker doesn’t drive."
+/>
+
+<FieldNote tone="tip" title="Draft check · Cebuano">
+  Placeholder Cebuano slogan for Roger’s ear check before publishing—does “Dili ang barker ang mo-drive” sound right, or would you phrase it differently on a Cebu jeepney?
+</FieldNote>
+
+## The sensible option I didn’t take
+
+Before building it, we compared a dedicated barker against stretching the small scripts we already had. The scripts won on effort, upkeep, and how little could go wrong. Barker won on using less AI for coordination, preventing two agents from grabbing the same task, and serving more than one project.
+
+I picked Barker. The first version was deployed the same day its code started—8 December. Learning to trust it took three weeks, and that’s what the rest of this route is about.
+
+<BarkerFare
+  cost="One more system to run, watch, and repair."
+  bought="I stopped being the only person who knows which jeep leaves next."
+/>
+
+*Next stop: [Barker gets a notebook, and isn’t allowed to shout.](/posts/barker-in-training/)*

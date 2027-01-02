@@ -110,6 +110,7 @@ export interface SeriesContext {
   seriesTitle: string;
   seriesName: string;
   seriesSeason: string | null;
+  seriesAllLabel: string;
   hub: BlogPost | null;
   episodes: BlogPost[];
   prevEpisode: BlogPost | null;
@@ -147,6 +148,12 @@ export function getSeriesContext(post: BlogPost, pool: BlogPost[]): SeriesContex
     }
   }
 
+  const seriesAllLabel =
+    post.data.seriesAllLabel ??
+    hub?.data.seriesAllLabel ??
+    episodes[0]?.data.seriesAllLabel ??
+    "All episodes →";
+
   const idx = episodes.findIndex((p) => p.id === post.id);
   const prevEpisode = idx > 0 ? episodes[idx - 1] : null;
   const nextEpisode = idx >= 0 && idx < episodes.length - 1 ? episodes[idx + 1] : null;
@@ -156,6 +163,7 @@ export function getSeriesContext(post: BlogPost, pool: BlogPost[]): SeriesContex
     seriesTitle,
     seriesName,
     seriesSeason,
+    seriesAllLabel,
     hub,
     episodes,
     prevEpisode,

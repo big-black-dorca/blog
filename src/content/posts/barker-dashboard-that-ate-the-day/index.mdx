@@ -1,0 +1,170 @@
+---
+title: "The dashboard that ate the day"
+description: "One page view read ~80,000 database rows on a five-million-row free plan—and fixing the queries beat paying $5 a month and switching off the alarm."
+pubDate: 2027-01-15T08:00:00Z
+tags: ["barker", "costs", "databases"]
+series: "barker"
+seriesTitle: "Barker · Season 1"
+seriesOrder: 8
+seriesLabel: "Garahe · Krudo"
+seriesShortLabel: "Garahe · Krudo"
+seriesAllLabel: "Full route →"
+seriesSubtitle: "Krudo (Fuel) · Standalone bay"
+authorship: "co-authored"
+authorshipNote: "Cebu jeepney framing, real D1 row-read measurements, and query-fix decisions by Roger; prose and interactive widgets drafted with AI agents."
+draft: true
+rssWidgetNotes:
+  - "Your call: Which one burns the most fuel? (interactive decision tree comparing three everyday dashboard actions)."
+  - "Rows read, before and after (test-only query benchmark, measured page visit, and single-round Barker sweep)."
+---
+
+import BarkerFare from "@/components/BarkerFare.astro";
+import BarkerSignboard from "@/components/BarkerSignboard.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DataComparison, DecisionTree } from "@widgets";
+
+<BarkerSignboard
+  stop="Garahe · Krudo"
+  stage="Krudo (Fuel)"
+  dates="29–30 December"
+/>
+
+<FieldNote tone="note" title="Logbook · 30 December, after the second repair">
+  “At that cost a load no longer threatens the daily limit. The sweep’s own reads are a separate item.”
+  <br />
+  <em>A sweep is one of Barker’s rounds.</em>
+</FieldNote>
+
+Running a jeepney on a tight fuel (*krudo*) budget makes you hear every unnecessary idle and smell every leak long before you ever think about buying a bigger tank.
+
+Barker runs on a free cloud database plan that allows **five million row reads a day**. Go over, and it stops until midnight UTC. On 29 December it had burned through **2.9 million before noon**, and the main suspect was the dashboard I use to watch it.
+
+<DecisionTree
+  client:visible
+  title="Which one burns the most fuel?"
+  subtitle="Your call — three everyday things that happened on 29 December. Which one read the most rows?"
+  fallbackSummary="Opening the dashboard once read ~80,000 rows, one automatic Barker round read ~21,000 rows, and pressing the Sweep Now button once read ~1.7 million rows because the page kept refreshing itself while the round ran."
+  startId="fuel"
+  nodes={{
+    fuel: {
+      kind: "question",
+      prompt: "On 29 December, Barker burned 2.9 million row reads before noon. Which single action cost the most?",
+      options: [
+        {
+          label: "“Opening the dashboard once”",
+          detail: "A single normal page load",
+          next: "open",
+        },
+        {
+          label: "“One automatic Barker round”",
+          detail: "Every 15 minutes, all day long",
+          next: "round",
+        },
+        {
+          label: "“Pressing Larga na! (Sweep now) once”",
+          detail: "Triggering an immediate round from the browser",
+          next: "button",
+        },
+      ],
+    },
+    open: {
+      kind: "result",
+      badge: "About 80,000 rows",
+      headline: "About 80,000 rows per visit",
+      summary:
+        "Heavy—sixty visits would wipe out the whole day—but not the biggest single spike.",
+    },
+    round: {
+      kind: "result",
+      badge: "About 21,000 rows",
+      headline: "About 21,000 rows per round",
+      summary:
+        "Looks small on its own, until you multiply it by 96 automatic rounds a day.",
+    },
+    button: {
+      kind: "result",
+      badge: "About 1.7 million rows",
+      headline: "About 1.7 million rows in one tap",
+      summary:
+        "While the round ran, the dashboard kept refreshing itself to show live progress—burning a third of the entire day’s allowance on one impatient click.",
+    },
+  }}
+/>
+
+## The button for impatient people
+
+That same morning we had added *Larga na!*—a button that sends Barker on a round immediately instead of waiting for the next 15-minute tick. While the round ran, the page polled itself for progress, and every refresh read tens of thousands of rows. One click cost roughly **1.7 million rows**.
+
+We slowed the polling down and rewrote the heaviest query. In an isolated test, that query plunged from `182,547` rows to `4,197`. On the live dashboard, however, a single visit still read about `80,000` rows. Our test had measured the query we blamed; the page was running several others.
+
+## Five dollars a month
+
+The easy escape hatch was upgrading to the \$5/month paid plan. I chose to fix the queries instead—both to keep side-project infrastructure on free tiers until it earns its keep, and because the free-tier ceiling had just caught real waste. Paying \$5 would have simply switched off the alarm.
+
+This time we added database indexes—like the index at the back of a book, so the database jumps straight to the right page instead of scanning every row. We hoped a visit would fall to ~20,000 rows. It dropped to about **1,160**.
+
+<DataComparison
+  client:visible
+  title="Rows read, before and after"
+  subtitle="Each tab marks how the number was measured (29–30 December snapshot)."
+  fallbackSummary="The blamed query dropped from 182,547 to 4,197 rows (test only). One visit to the live page dropped from ~81,800 to ~1,160 rows (measured). One Barker round dropped from ~20,200 to ~690 rows (one round only)."
+  tabs={[
+    {
+      id: "query",
+      label: "Blamed query",
+      confidence: "Test only",
+      confidenceTone: "warn",
+      caption: "Isolated benchmark of the first query we rewrote.",
+      bars: [
+        { label: "Before rewrite", value: 182547, displayValue: "182,547", series: 2 },
+        { label: "After rewrite", value: 4197, displayValue: "4,197", detail: "97.7% fewer rows", series: 1 },
+      ],
+    },
+    {
+      id: "page",
+      label: "One page visit",
+      confidence: "Measured",
+      confidenceTone: "live",
+      caption: "Real dashboard load before and after adding database indexes.",
+      bars: [
+        { label: "Before indexes", value: 81800, displayValue: "~81,800", series: 2 },
+        { label: "After indexes", value: 1160, displayValue: "~1,160", detail: "98.6% fewer rows", series: 1 },
+      ],
+    },
+    {
+      id: "round",
+      label: "One Barker round",
+      confidence: "One round only",
+      confidenceTone: "warn",
+      caption: "Single sweep measured after fixing the closed-change lookup (full-day count pending).",
+      bars: [
+        { label: "Before fix", value: 20200, displayValue: "~20,200", series: 2 },
+        { label: "After fix", value: 690, displayValue: "~690", detail: "96.6% fewer rows", series: 1 },
+      ],
+    },
+  ]}
+/>
+
+## The next one in line
+
+Once the dashboard went quiet, the biggest reader left was Barker itself. Every fifteen minutes, all day, each round was scanning ~20,200 rows just to look up recently closed changes. One more targeted fix brought that down to roughly **690 rows**.
+
+Nothing about Barker’s rounds had changed that week. They had simply been hiding behind a louder leak.
+
+<ReefSpotlight
+  kicker="Painted on the jeep · Pintal sa jeepney"
+  headline="Ayoha ang kinadak-ang tulo, dayon pangitaa ang sunod."
+  supporting="Fix the biggest leak, then look for the new biggest."
+/>
+
+<FieldNote tone="tip" title="Draft check · Cebuano">
+  Placeholder Cebuano slogan for Roger’s ear check before publishing—does “Ayoha ang kinadak-ang tulo, dayon pangitaa ang sunod.” sound natural?
+</FieldNote>
+
+<BarkerFare
+  cost="Two days and three query repairs, to avoid paying $5 a month."
+  bought="Barker can now afford to run on real events instead of a 15-minute clock—which turns out to matter."
+/>
+
+*See why running more often matters in the [Epilogue: One minute of work, six of waiting](/posts/barker-one-minute-of-work-six-of-waiting/), or return to the [full route map](/posts/barker-route-map/).*

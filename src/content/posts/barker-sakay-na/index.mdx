@@ -1,0 +1,125 @@
+---
+title: "Sakay na!"
+description: "Building work software that speaks Cebuano in Barcelona, keeping a plain mode for visitors, and redrawing the terminal as Cebu from the sea."
+pubDate: 2027-01-14T08:00:00Z
+tags: ["barker", "design", "cebuano"]
+series: "barker"
+seriesTitle: "Barker · Season 1"
+seriesOrder: 7
+seriesLabel: "Garahe · Pintal"
+seriesShortLabel: "Garahe · Pintal"
+seriesAllLabel: "Full route →"
+seriesSubtitle: "Pintal (Jeepney paint) · Standalone bay"
+authorship: "co-authored"
+authorshipNote: "Cebuano terminology, Cebu-from-the-sea art direction, and plain-mode rules by Roger; prose and interactive signboard switcher drafted with AI agents."
+draft: true
+rssWidgetNotes:
+  - "Read the signs (interactive Cebuano ↔ Plain Mode signboard comparison for Larga na!, Lugar lang!, and Naghulat sa imong OK)."
+---
+
+import BarkerFare from "@/components/BarkerFare.astro";
+import BarkerSignboard from "@/components/BarkerSignboard.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { CompareView } from "@widgets";
+
+<BarkerSignboard
+  stop="Garahe · Pintal"
+  stage="Pintal (Jeepney paint)"
+  dates="20–29 December"
+/>
+
+<FieldNote tone="note" title="Logbook · 29 December">
+  “The scene showed a generic provincial terminal that could be anywhere.”
+</FieldNote>
+
+Living in Barcelona, I don’t hear Cebuano in my workday. So opening my laptop and seeing ***Larga na!*** on the button that sends Barker on a round—and ***Lugar lang!*** on the one that pauses everything, the exact phrase you call out in a Cebu jeepney when you want to get off—quietly made my day.
+
+Cebuano is my native language, and it isn’t one that developer tools usually speak.
+
+<CompareView
+  client:visible
+  title="Read the signs"
+  subtitle="Your call — guess what each Cebuano signboard means, then compare it with Plain Mode."
+  fallbackSummary="Larga na! means Sweep now (sends Barker on a round straight away). Lugar lang! means Pause (stops Barker with one tap). Naghulat sa imong OK means Waiting for OK (marks a risky change that only Roger may merge)."
+  defaultOptionId="larga"
+  options={[
+    {
+      id: "larga",
+      label: "Larga na!",
+      badge: "Action",
+      summary: "What the terminal barker shouts—and slaps on the roof—when the jeep is full enough to roll.",
+      aspects: [
+        { label: "Plain mode", value: "Sweep now" },
+        { label: "What it does", value: "Sends Barker on a round straight away instead of waiting for the next timer." },
+      ],
+    },
+    {
+      id: "lugar",
+      label: "Lugar lang!",
+      badge: "Stop",
+      summary: "What you call out to the driver on a Cebu jeepney when your corner is coming up.",
+      aspects: [
+        { label: "Plain mode", value: "Pause" },
+        { label: "What it does", value: "Stops Barker cleanly with a single tap." },
+      ],
+    },
+    {
+      id: "ok",
+      label: "Naghulat sa imong OK",
+      badge: "Gate",
+      summary: "Literally “waiting for your OK”—no ambiguity about whose turn it is.",
+      aspects: [
+        { label: "Plain mode", value: "Waiting for OK" },
+        { label: "What it does", value: "Marks a risky change that only I am allowed to merge." },
+      ],
+    },
+  ]}
+/>
+
+## The cast
+
+Once the tool was named Barker, the rest of the terminal fell into place. Every change is a ***pasahero***, a passenger. Each area of the codebase is a route with its own signboard. A reviewer is the **inspector** who climbs aboard to check tickets. A change nobody has touched for a day is ***tambay*** (hanging around), a failed run is ***na-flat***, and a merged change is ***naabot na***—it has arrived.
+
+Even the permission stages fit: Barker started as **Barker-in-training**, graduated to **Barker**, and one day may earn **Head barker**.
+
+## Two rules for a theme
+
+A playful theme can easily get in the way of real work, so it follows two strict rules. Every Cebuano label carries English right beside it. And there’s a **Plain Mode** toggle that strips away the jeepneys while keeping every button, link, and number identical—if the theme were hiding information, Plain Mode would expose it immediately.
+
+There’s a third rule, just for the AI agents: they can generate Cebuano, but they can’t tell whether anyone in Cebu would actually shout it at a terminal. Every new phrase comes to me first.
+
+<FieldNote tone="tip" title="Screenshot placeholder · Shot #8">
+  Insert inline pair here: <code>public/images/posts/barker/cebuano-vs-plain.png</code> — showing <em>Larga na!</em> / <em>Lugar lang!</em> / <em>Naghulat sa imong OK</em> toggled to Plain Mode (<em>Sweep now</em> / <em>Pause</em> / <em>Waiting for OK</em>).
+</FieldNote>
+
+## The view from the water
+
+The first illustration across the top of Barker’s dashboard had green hills, palm trees, a nipa hut, and a church. It was charming—and it could have been any provincial town anywhere in the Philippines.
+
+So we redrew it from the sea. Now there’s a *bangka* and a thresher shark in the foreground, then the beach and the terminal, the Magellan’s Cross kiosk behind it, and the Tops lookout up in the mountains. There’s hanging *pusô* at the terminal and a ukulele. In dark mode, night falls over Cebu.
+
+<FieldNote tone="tip" title="Screenshot placeholders · Shots #6 & #7 (FullBleedPhoto)">
+  Insert two <code>&lt;FullBleedPhoto /&gt;</code> blocks here once captured:
+  <br />
+  <strong>Day:</strong> <code>public/images/posts/barker/terminal-day.png</code>
+  <br />
+  <strong>Night:</strong> <code>public/images/posts/barker/terminal-night.png</code>
+</FieldNote>
+
+<ReefSpotlight
+  kicker="Painted on the jeep · Pintal sa jeepney"
+  headline="Pintali para sa balay. Markahi para sa bisita."
+  supporting="Paint it for home. Label it for visitors."
+/>
+
+<FieldNote tone="tip" title="Draft check · Cebuano">
+  Placeholder Cebuano slogan for Roger’s ear check before publishing—does “Pintali para sa balay. Markahi para sa bisita.” sound right?
+</FieldNote>
+
+<BarkerFare
+  cost="Two sets of labels to keep in sync."
+  bought="I genuinely like opening the dashboard—and anyone who doesn’t speak Cebuano can still read every screen."
+/>
+
+*Also in the Garahe: [how the dashboard nearly burned through five million free rows before noon](/posts/barker-dashboard-that-ate-the-day/), or head back to the [full route map](/posts/barker-route-map/).*

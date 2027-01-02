@@ -1,0 +1,28 @@
+---
+interface Props {
+  stop: string;
+  stage: string;
+  dates: string;
+  voice?: string;
+}
+
+const { stop, stage, dates, voice } = Astro.props;
+---
+
+<aside class="barker-signboard" aria-label="Route signboard">
+  <div class="barker-signboard-bar">
+    <span class="barker-signboard-kicker">
+      <span class="barker-signboard-dot" aria-hidden="true" />
+      Signboard · {stop}
+    </span>
+    <span class="barker-signboard-dates">{dates}</span>
+  </div>
+  <div class="barker-signboard-body">
+    <p class="barker-signboard-stage">{stage}</p>
+    {voice && (
+      <p class="barker-signboard-voice">
+        <strong>Barker’s voice:</strong> {voice}
+      </p>
+    )}
+  </div>
+</aside>

@@ -11,14 +11,41 @@ interface Props {
   episodeNumber?: number;
   isHub?: boolean;
   shoes?: ShoesRole;
+  seriesLabel?: string;
+  seriesSubtitle?: string;
   variant: "sidebar" | "mobile";
 }
 
-const { seriesCtx, episodeNumber, isHub = false, shoes, variant } = Astro.props;
+const {
+  seriesCtx,
+  episodeNumber,
+  isHub = false,
+  shoes,
+  seriesLabel,
+  seriesSubtitle,
+  variant,
+} = Astro.props;
 const firstEpisode = isHub ? (seriesCtx.episodes[0] ?? null) : null;
 const hasPrev = !isHub && Boolean(seriesCtx.prevEpisode);
 const hasNext = !isHub && Boolean(seriesCtx.nextEpisode);
 const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
+const currentBadge =
+  seriesLabel ??
+  (typeof episodeNumber === "number"
+    ? `Episode ${episodeNumber}`
+    : isHub
+      ? "Series guide"
+      : null);
+const subtitleLine = seriesSubtitle ?? (shoes ? formatShoesLabel(shoes) : null);
+const prevShort = seriesCtx.prevEpisode
+  ? (seriesCtx.prevEpisode.data.seriesShortLabel ?? `Ep ${seriesCtx.prevEpisode.data.seriesOrder}`)
+  : null;
+const nextShort = seriesCtx.nextEpisode
+  ? (seriesCtx.nextEpisode.data.seriesShortLabel ?? `Ep ${seriesCtx.nextEpisode.data.seriesOrder}`)
+  : null;
+const firstShort = firstEpisode
+  ? (firstEpisode.data.seriesShortLabel ?? `Ep ${firstEpisode.data.seriesOrder}`)
+  : null;
 ---
 
 {
@@ -38,13 +65,9 @@ const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
         )}
         <div class="series-badges">
           {seriesCtx.seriesSeason && <span class="series-badge">{seriesCtx.seriesSeason}</span>}
-          {typeof episodeNumber === "number" ? (
-            <span class="series-badge series-badge-ep">Episode {episodeNumber}</span>
-          ) : (
-            isHub && <span class="series-badge series-badge-ep">Series guide</span>
-          )}
+          {currentBadge && <span class="series-badge series-badge-ep">{currentBadge}</span>}
         </div>
-        {shoes && <p class="series-shoes">{formatShoesLabel(shoes)}</p>}
+        {subtitleLine && <p class="series-shoes">{subtitleLine}</p>}
       </div>
 
       {hasEpisodeNav && (
@@ -61,7 +84,7 @@ const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
                 </svg>
               </span>
               <span class="series-nav-body">
-                <span class="series-nav-ep">Ep {seriesCtx.prevEpisode.data.seriesOrder}</span>
+                <span class="series-nav-ep">{prevShort}</span>
                 <span class="series-nav-title">{seriesCtx.prevEpisode.data.title}</span>
               </span>
             </a>
@@ -73,7 +96,7 @@ const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
               aria-label={`Next episode: Episode ${seriesCtx.nextEpisode.data.seriesOrder}, ${seriesCtx.nextEpisode.data.title}`}
             >
               <span class="series-nav-body">
-                <span class="series-nav-ep">Ep {seriesCtx.nextEpisode.data.seriesOrder}</span>
+                <span class="series-nav-ep">{nextShort}</span>
                 <span class="series-nav-title">{seriesCtx.nextEpisode.data.title}</span>
               </span>
               <span class="series-nav-rail" aria-hidden="true">
@@ -90,7 +113,7 @@ const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
               aria-label={`Start series: Episode ${firstEpisode.data.seriesOrder}, ${firstEpisode.data.title}`}
             >
               <span class="series-nav-body">
-                <span class="series-nav-ep">Ep {firstEpisode.data.seriesOrder}</span>
+                <span class="series-nav-ep">{firstShort}</span>
                 <span class="series-nav-title">{firstEpisode.data.title}</span>
               </span>
               <span class="series-nav-rail" aria-hidden="true">
@@ -106,7 +129,7 @@ const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
       {seriesCtx.hub && !isHub && (
         <div class="series-foot">
           <a class="series-all" href={postHref(seriesCtx.hub)}>
-            All episodes →
+            {seriesCtx.seriesAllLabel}
           </a>
         </div>
       )}
@@ -127,17 +150,13 @@ const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
           </span>
           <div class="series-badges">
             {seriesCtx.seriesSeason && <span class="series-badge">{seriesCtx.seriesSeason}</span>}
-            {typeof episodeNumber === "number" ? (
-              <span class="series-badge series-badge-ep">Episode {episodeNumber}</span>
-            ) : (
-              isHub && <span class="series-badge series-badge-ep">Series guide</span>
-            )}
-            {shoes && <span class="series-shoes-inline">{formatShoesLabel(shoes)}</span>}
+            {currentBadge && <span class="series-badge series-badge-ep">{currentBadge}</span>}
+            {subtitleLine && <span class="series-shoes-inline">{subtitleLine}</span>}
           </div>
         </div>
         {seriesCtx.hub && !isHub && (
           <a class="series-all" href={postHref(seriesCtx.hub)}>
-            All episodes →
+            {seriesCtx.seriesAllLabel}
           </a>
         )}
       </div>
@@ -157,7 +176,7 @@ const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
                   </svg>
                 </span>
                 <span class="series-nav-body">
-                  <span class="series-nav-ep">Ep {seriesCtx.prevEpisode.data.seriesOrder}</span>
+                  <span class="series-nav-ep">{prevShort}</span>
                   <span class="series-nav-title">{seriesCtx.prevEpisode.data.title}</span>
                 </span>
               </a>
@@ -171,7 +190,7 @@ const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
                 aria-label={`Next episode: Episode ${seriesCtx.nextEpisode.data.seriesOrder}, ${seriesCtx.nextEpisode.data.title}`}
               >
                 <span class="series-nav-body">
-                  <span class="series-nav-ep">Ep {seriesCtx.nextEpisode.data.seriesOrder}</span>
+                  <span class="series-nav-ep">{nextShort}</span>
                   <span class="series-nav-title">{seriesCtx.nextEpisode.data.title}</span>
                 </span>
                 <span class="series-nav-rail" aria-hidden="true">
@@ -188,7 +207,7 @@ const hasEpisodeNav = hasPrev || hasNext || Boolean(firstEpisode);
                 aria-label={`Start series: Episode ${firstEpisode.data.seriesOrder}, ${firstEpisode.data.title}`}
               >
                 <span class="series-nav-body">
-                  <span class="series-nav-ep">Ep {firstEpisode.data.seriesOrder}</span>
+                  <span class="series-nav-ep">{firstShort}</span>
                   <span class="series-nav-title">{firstEpisode.data.title}</span>
                 </span>
                 <span class="series-nav-rail" aria-hidden="true">

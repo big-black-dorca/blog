@@ -1,0 +1,135 @@
+---
+title: "Try again later"
+description: "Barker finally got its voice, called its first reviewer, and silently ignored the 267-byte answer sitting right in front of it."
+pubDate: 2027-01-10T08:00:00Z
+tags: ["barker", "testing", "reliability"]
+series: "barker"
+seriesTitle: "Barker · Season 1"
+seriesOrder: 3
+seriesLabel: "Stop 3 of 5"
+seriesShortLabel: "Stop 3"
+seriesAllLabel: "Full route →"
+seriesSubtitle: "Inspector nisakay (Under review) · Voice: calls reviewers"
+authorship: "co-authored"
+authorshipNote: "Cebu jeepney framing, real failure timeline, and private-repo diffs by Roger; prose and interactive widgets drafted with AI agents."
+draft: true
+rssWidgetNotes:
+  - "Your call: The review is finished, and Barker is silent (interactive decision tree on handling a quiet review)."
+  - "Surgical private-repo code diff: the one-word download fix, the missing log line, and making the test stand-in strict."
+---
+
+import BarkerFare from "@/components/BarkerFare.astro";
+import BarkerSignboard from "@/components/BarkerSignboard.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DecisionTree } from "@widgets";
+
+<BarkerSignboard
+  stop="Stop 3 of 5"
+  stage="Inspector nisakay (Under review)"
+  dates="22–23 December"
+  voice="Calls reviewers"
+/>
+
+<FieldNote tone="note" title="Logbook · 22 December">
+  “The cause is not found yet: the code reads as correct.”
+</FieldNote>
+
+On a crowded Cebu jeepney, you pass your coins hand-to-hand down the bench—*“Palihug ko’g plete”*—and wait for your change (*sukli*) to travel back. Most of the time it arrives in seconds. When it doesn’t, there’s a familiar, awkward pause where you can’t tell if the driver is still counting or never heard you at all.
+
+On 22 December, Barker was finally allowed to shout. It called a reviewer for its first real change, the reviewer finished, and the answer sat waiting where Barker could pick it up—a tiny 267-byte file.
+
+Fifteen minutes later Barker came round and said nothing. It said nothing on the next round either, or the one after that. The log didn’t look broken, because the log didn’t mention it at all.
+
+<DecisionTree
+  client:visible
+  title="The review is finished, and Barker is silent"
+  subtitle="Your call — three 15-minute rounds have passed with no word. What do you do?"
+  fallbackSummary="A review that takes too long should stop waiting and call a person. Barker already had that rule written and tested, but nothing had plugged it into the sweep loop."
+  startId="silent"
+  nodes={{
+    silent: {
+      kind: "question",
+      prompt: "The reviewer’s answer is sitting there, three rounds have passed, and Barker hasn’t mentioned it. What’s your call?",
+      options: [
+        {
+          label: "“Give it one more round”",
+          detail: "Maybe it’s a brief network hiccup—try again in 15 minutes",
+          next: "more",
+        },
+        {
+          label: "“Start the review again”",
+          detail: "Dispatch a fresh reviewer to be safe",
+          next: "restart",
+        },
+        {
+          label: "“Set a limit, then call a person”",
+          detail: "Stop waiting after a timeout and escalate",
+          next: "limit",
+        },
+      ],
+    },
+    more: {
+      kind: "result",
+      badge: "What Barker did",
+      headline: "That’s what Barker did",
+      summary:
+        "Every fifteen minutes, politely, with no limit and not a single line in the log explaining why.",
+    },
+    restart: {
+      kind: "result",
+      badge: "Double work",
+      headline: "You may pay twice for one answer",
+      summary:
+        "The first review worked fine and left its 267-byte answer behind. Only reading it had failed.",
+    },
+    limit: {
+      kind: "result",
+      badge: "The unplugged rule",
+      headline: "That was the rule—nobody plugged it in",
+      summary:
+        "The timeout was in the spec, in the code, and covered by a passing test. Nothing in Barker’s rounds actually called it.",
+    },
+  }}
+/>
+
+## Make it talk first
+
+The agent investigating the silence read the code, and the code looked clean. Instead of guessing, it added one log line: whenever Barker fails to read an answer, print why.
+
+That single line exposed the culprit. The runtime platform Barker runs on rejects one specific download option, and we were passing it. Every attempt failed immediately, and Barker filed every failure under *“temporary, try again later.”* It would have kept trying politely forever.
+
+Every test had passed because our test stand-in for downloads accepted any setting we handed it. The real fix was **one word**—paired with making the stand-in just as strict as the real platform so the same mistake now breaks a test.
+
+<FieldNote tone="warn" title="CodeDiff placeholder · Actual diffs from a private (for now) repo">
+  Insert 2-tab <code>&lt;CodeDiff /&gt;</code> here once we pull the surgical hunks from dispatcher PRs <code>#116</code> and <code>#121</code> (issues <code>#115</code> / <code>#122</code>):
+  <br />
+  <strong>Tab 1:</strong> The one-word download setting fix + the log line that exposed it.
+  <br />
+  <strong>Tab 2:</strong> Making the test stand-in reject the forbidden option so the bug can’t pass tests again.
+</FieldNote>
+
+## The rule nobody had plugged in
+
+There was already a rule for stuck reviews: after a limit, stop waiting and call a person. It was in the spec, in the codebase, and backed by a green test.
+
+The next morning we discovered the test was the only thing that ever called it. Nobody had wired the rule into Barker’s rounds, so a stuck review could sit quietly forever. Now it’s plugged in: when time runs out, Barker stops waiting and calls me.
+
+<ReefSpotlight
+  kicker="Painted on the jeep · Pintal sa jeepney"
+  headline="Lahi ang “dili pa” sa “dili gyud.”"
+  supporting="“Not yet” and “never” need different words."
+/>
+
+<FieldNote tone="tip" title="Draft check · Cebuano">
+  Placeholder Cebuano slogan for Roger’s ear check before publishing—does “Lahi ang ‘dili pa’ sa ‘dili gyud.’” ring right?
+</FieldNote>
+
+The fix went live that night, and Barker read its first real answer on the 01:00 UTC round on 23 December. The answer was that a person should take a look.
+
+<BarkerFare
+  cost="One evening, one word, and one extra line in the log."
+  bought="When Barker can’t read an answer, it says why—and stops waiting when time runs out."
+/>
+
+*Next stop: [the change is ready, and Barker needs my OK.](/posts/barker-no-points-for-saying-yes/)*

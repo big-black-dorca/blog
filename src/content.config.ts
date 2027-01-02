@@ -25,6 +25,10 @@ const posts = defineCollection({
     seriesSeason: z.union([z.string(), z.number().int().positive()]).optional(),
     seriesOrder: z.number().int().positive().optional(),
     seriesHub: z.boolean().default(false),
+    seriesLabel: z.string().optional(),
+    seriesShortLabel: z.string().optional(),
+    seriesAllLabel: z.string().optional(),
+    seriesSubtitle: z.string().optional(),
     shoes: z.enum(["dancer", "engineer", "product-owner"]).optional(),
   }),
 });

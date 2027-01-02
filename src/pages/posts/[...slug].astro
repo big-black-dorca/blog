@@ -50,7 +50,9 @@ const { post, newerPost, olderPost, seriesCtx } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const hasToc = tocHeadings.length >= 2;
-const isSeriesEpisode = Boolean(seriesCtx && typeof post.data.seriesOrder === "number");
+const isSeriesEpisode = Boolean(
+  seriesCtx && (typeof post.data.seriesOrder === "number" || Boolean(post.data.seriesLabel))
+);
 const isSeriesHub = Boolean(seriesCtx && post.data.seriesHub);
 const hasSeriesStub = Boolean(seriesCtx && (isSeriesEpisode || isSeriesHub));
 const hasSidebar = hasToc || hasSeriesStub;
@@ -109,6 +111,8 @@ const lastModified = getPostLastModified(post);
             episodeNumber={post.data.seriesOrder}
             isHub={isSeriesHub}
             shoes={post.data.shoes}
+            seriesLabel={post.data.seriesLabel}
+            seriesSubtitle={post.data.seriesSubtitle}
             variant="mobile"
           />
         )
@@ -158,6 +162,8 @@ const lastModified = getPostLastModified(post);
                 episodeNumber={post.data.seriesOrder}
                 isHub={isSeriesHub}
                 shoes={post.data.shoes}
+                seriesLabel={post.data.seriesLabel}
+                seriesSubtitle={post.data.seriesSubtitle}
                 variant="sidebar"
               />
             )}

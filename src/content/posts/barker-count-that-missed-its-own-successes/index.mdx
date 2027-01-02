@@ -1,0 +1,141 @@
+---
+title: "The count that missed its own successes"
+description: "Barker’s promotion meter was supposed to prove it had earned more trust—until we found it couldn’t see the changes that went best."
+pubDate: 2027-01-12T08:00:00Z
+tags: ["barker", "product", "metrics"]
+series: "barker"
+seriesTitle: "Barker · Season 1"
+seriesOrder: 5
+seriesLabel: "Stop 5 of 5"
+seriesShortLabel: "Stop 5"
+seriesAllLabel: "Full route →"
+seriesSubtitle: "Naabot na (Arrived) · Voice: has to earn more"
+authorship: "co-authored"
+authorshipNote: "Cebu jeepney framing, promotion-meter rules, and private-repo diffs by Roger; prose and interactive widgets drafted with AI agents."
+draft: true
+rssWidgetNotes:
+  - "Your call: Approved and merged between two rounds (interactive decision tree on what a promotion meter should count)."
+  - "Surgical private-repo code diff: fetching recently closed changes and excluding unread reviews from the Promosyon count."
+---
+
+import BarkerFare from "@/components/BarkerFare.astro";
+import BarkerSignboard from "@/components/BarkerSignboard.astro";
+import FieldNote from "@/components/FieldNote.astro";
+import ReefSpotlight from "@/components/ReefSpotlight.astro";
+import { DecisionTree } from "@widgets";
+
+<BarkerSignboard
+  stop="Stop 5 of 5"
+  stage="Naabot na (Arrived)"
+  dates="20–29 December"
+  voice="Has to earn more"
+/>
+
+<FieldNote tone="note" title="Logbook · 23 December">
+  “The Web UI’s D2 exit count misses the PRs D2 exists to count.”
+  <br />
+  <em>D2 is the stage where Barker calls reviewers; PRs are changes.</em>
+</FieldNote>
+
+When a jeepney ride goes smoothly, passengers hop off cleanly at their corner before anyone even checks the mirror. If you only count the people still sitting on the bench at the end of the line, the smoothest trips are the easiest ones to miss.
+
+Before Barker earns a bigger job, it has to finish this one. The finish line looked clear: 20 clean, routine changes merged, with zero risky changes slipping past me. The dashboard tracks that progress on a meter called ***Promosyon***.
+
+Three days after we drew that line, an agent read the code behind the meter and found that Barker’s best results would never show up on it.
+
+<DecisionTree
+  client:visible
+  title="Approved and merged between two rounds"
+  subtitle="Your call — a routine change went perfectly between two 15-minute rounds. Does it count?"
+  fallbackSummary="A routine change approved and merged between two rounds should count toward Promosyon—provided every review was actually read—but Barker only inspected open changes and never saw it."
+  startId="between"
+  nodes={{
+    between: {
+      kind: "question",
+      prompt: "Barker called a reviewer, the reviewer approved it, and the change merged cleanly before Barker’s next 15-minute round. Should it count?",
+      options: [
+        {
+          label: "“Yes, it’s exactly what we want”",
+          detail: "A clean routine merge with zero human hand-holding",
+          next: "yes",
+        },
+        {
+          label: "“No, a person should check first”",
+          detail: "Only count merges a human verified",
+          next: "human",
+        },
+        {
+          label: "“Only if every review was read”",
+          detail: "Count it, unless a review answer went unread or failed",
+          next: "read",
+        },
+      ],
+    },
+    yes: {
+      kind: "result",
+      badge: "Should have—didn’t",
+      headline: "It should, and it didn’t",
+      summary:
+        "Barker only fetched open changes on each round. By the time it came back, the cleanest merges were already closed.",
+    },
+    human: {
+      kind: "result",
+      badge: "Wrong measurement",
+      headline: "Then we’d be measuring me",
+      summary:
+        "The whole point of the meter is to see how routine changes behave without my help.",
+    },
+    read: {
+      kind: "result",
+      badge: "The rule now",
+      headline: "That’s the rule now",
+      summary:
+        "Barker goes back for recently closed changes, and if any review answer went unread, the change doesn’t count.",
+    },
+  }}
+/>
+
+## Too fast to be seen
+
+When a reviewer approves a routine change, the same job merges it straight away. Barker comes round every fifteen minutes and looks at what’s *open*. By then, the cleanest changes are already closed. The better things went, the less the meter saw.
+
+It still saw the changes that got stuck and needed help. Worse, it could mark a change clean when one reviewer had approved it and a second review had failed—and the count of risky changes slipping past me had no number at all, because nothing was recording them.
+
+All three were fixed by the end of 27 December. Barker now checks changes that closed while it was away, and any change with an unread review is excluded.
+
+<FieldNote tone="warn" title="CodeDiff placeholder · Actual diffs from a private (for now) repo">
+  Insert surgical <code>&lt;CodeDiff /&gt;</code> here once we pull the exact hunks from dispatcher issues <code>#123</code>, <code>#127</code>, <code>#131</code>, and <code>#132</code>:
+  <br />
+  <strong>Tab 1:</strong> Fetching recently closed changes alongside open ones so fast merges appear on the meter.
+  <br />
+  <strong>Tab 2:</strong> Rejecting a change from the clean <em>Promosyon</em> count when a review went unread.
+</FieldNote>
+
+<FieldNote tone="tip" title="Screenshot placeholder · Shot #5">
+  Insert inline screenshot here: <code>public/images/posts/barker/promosyon-meter.png</code> — tight crop of the <strong>Promosyon</strong> meter showing the progress count and the disclaimer text beside it.
+</FieldNote>
+
+## I moved the finish line too
+
+It would be tidy to stop there, but I changed the rules as well. For Barker’s own repository, I cut the target from 20 to 10. Then I let risky changes count there, because nearly everything in that repository is risky. Later, for both projects, I let changes count after they’d been sent back and repaired.
+
+Each change has a reason written next to what it no longer proves: a repaired change proves the final version passed, not the first try. Read one at a time, they’re sensible. Read together, they’re also what moving the goalposts looks like—which is why I keep the list visible.
+
+There’s one thing the meter still can’t see: whether I quietly stepped in and fixed something myself. So the screen says that, right beside the number.
+
+<ReefSpotlight
+  kicker="Painted on the jeep · Pintal sa jeepney"
+  headline="Pangutan-a unsay dili makita sa metro."
+  supporting="Ask what the meter can’t see."
+/>
+
+<FieldNote tone="tip" title="Draft check · Cebuano">
+  Placeholder Cebuano slogan for Roger’s ear check before publishing—does “Pangutan-a unsay dili makita sa metro.” feel right?
+</FieldNote>
+
+<BarkerFare
+  cost="The honest count climbs much more slowly than the first version promised."
+  bought="When it finally hits the line, I’ll know what I’m actually agreeing to."
+/>
+
+*End of the line next: [why a one-minute review waited six minutes to start.](/posts/barker-one-minute-of-work-six-of-waiting/)*

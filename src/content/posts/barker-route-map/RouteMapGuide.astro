@@ -1,0 +1,18 @@
+---
+import { formatDate, getRoutablePosts, postHref } from "@/utils/posts";
+import { BarkerRouteMap, type PublishedRouteMeta } from "./BarkerRouteMap";
+
+const posts = await getRoutablePosts();
+const publishedDates: Record<string, PublishedRouteMeta> = {};
+
+for (const post of posts) {
+  if (post.data.series === "barker" && !post.data.seriesHub) {
+    publishedDates[postHref(post)] = {
+      label: formatDate(post.data.pubDate),
+      iso: post.data.pubDate.toISOString(),
+    };
+  }
+}
+---
+
+<BarkerRouteMap client:visible publishedDates={publishedDates} />
